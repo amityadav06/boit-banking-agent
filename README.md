@@ -106,20 +106,21 @@ human reviews are all stored and shown in the UI.
 - Thresholds and weights are illustrative; in practice compliance would own them.
 
 ## Completed functionality
-- Create (template editor), upload (JSON file) and select synthetic cases covering profile, identity, address, employment, company and UBOs, documents and risk indicators
+- Three ways to add a synthetic case: a **guided form** (pre-filled with a generated synthetic applicant, with server validation errors shown on the matching fields), **start from a bundled sample**, or **upload / paste JSON**. Samples and uploads load into the form for review before the case is created.
+- Cases cover profile, identity, address, employment, company and beneficial owners, documents and risk indicators. Pick any case from the list to review it
 - Four specialised agents, a supervisor, typed hand-offs, a state machine, parallel execution
 - Recommendation with confidence, hard stop, rule basis and narrative explanation
 - **Live UI:** agent workflow board, streaming execution trace, findings that fill in progressively, audit log
 - Retries, timeouts, contract validation, fallbacks, failure simulation, restart recovery
 - Two autonomy modes, a versioned policy, human review with justification rules, idempotent actions
-- 46 automated tests (41 backend, 5 frontend), strict TypeScript with no `any`
+- 59 automated tests (42 backend, 17 frontend), strict TypeScript with no `any`
 
 ## Known limitations
 - No authentication. The reviewer name is free text.
 - Runs execute in-process. They are failed (not resumed) after a restart, and the event bus is single-instance.
 - SQLite with a single API instance.
 - Rules, thresholds and the document checklist are illustrative, not regulatory guidance.
-- Frontend tests cover the progress logic only; there are no component or end-to-end tests.
+- Frontend tests cover the progress logic, the rich-text renderer and the case-draft helpers; there are no component or end-to-end tests.
 
 ## Security considerations
 - Synthetic-only enforcement in the schema and UI. Agents receive only the fields their hand-off selects.

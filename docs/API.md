@@ -7,6 +7,7 @@ Base URL: `http://localhost:4000/api`. JSON in and out. Errors always use the sh
 |---|---|---|---|
 | GET | `/health` | Liveness and the LLM provider in use | 200 |
 | GET | `/agents` | Agent goals, workflow graph, policy version | 200 |
+| GET | `/samples` | The bundled synthetic sample cases (used by *Start from a sample*) | 200 |
 | GET | `/cases` | Case summaries with the latest AI recommendation | 200 |
 | POST | `/cases` | Create or upload a case (validated against `OnboardingCaseInputSchema`; `"synthetic": true` required) | 201 |
 | GET | `/cases/:id` | Full case | 200 |

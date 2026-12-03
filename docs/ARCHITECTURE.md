@@ -33,8 +33,10 @@ backend/src
 frontend/src
 ├── api/               # typed API client (types imported type-only from backend contracts)
 ├── hooks/             # useAsync, useCaseReview, useRunStream (EventSource)
-├── lib/               # runProgress (trace → live node state), formatters
-└── components/        # cases/ detail/ findings/ trace/ review/ common/ layout/
+├── lib/               # runProgress (trace → live node state), formatters, case-draft helpers
+│                      # (dot paths, synthetic case generator, JSON import normalisation)
+└── components/        # cases/ (list, new-case dialog, guided form sections) detail/ findings/
+                       # trace/ review/ common/ (incl. form fields) layout/
 ```
 
 ## Agents

@@ -5,6 +5,7 @@ import type {
   FaultPlan,
   HumanDecision,
   OnboardingCase,
+  OnboardingCaseInput,
   RunDetail,
   WorkflowRun,
 } from '../types';
@@ -60,6 +61,7 @@ export const api = {
   getRun: (runId: string) => request<RunDetail>(`/runs/${runId}`),
   submitReview: (runId: string, review: { reviewer: string; decision: HumanDecision; comment: string }) =>
     post<RunDetail>(`/runs/${runId}/review`, review),
+  listSamples: () => request<OnboardingCaseInput[]>('/samples'),
   agentsMeta: () => request<AgentsMeta>('/agents'),
   resetDemo: () => post<{ seeded: number }>('/admin/reset', {}),
 };

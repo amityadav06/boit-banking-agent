@@ -6,7 +6,7 @@ decisions and the step-by-step build order. Items are ticked as they are complet
 ## 1. Requirements checklist
 
 ### Functional
-- [x] Create / upload / select a synthetic onboarding case (JSON upload + template editor + list)
+- [x] Create / upload / select a synthetic onboarding case (guided form, start from a sample, JSON upload/paste, case list)
 - [x] Case data: customer profile, identity, address, employment/company, documents, risk indicators
 - [x] ≥ 3 specialised agents (we have 4): Document Completeness, Identity Consistency, Risk Indicator, Recommendation
 - [x] Each agent has one clearly defined responsibility
@@ -94,3 +94,15 @@ hid the agents' collaboration.
 10. [x] Live agent workflow board, progressive findings, streaming timeline
 11. [x] Restart recovery for interrupted runs; tests for streaming and recovery
 12. [x] README condensed; deep dives moved to `docs/ARCHITECTURE.md` and `docs/API.md`
+
+## 5. Iteration 3 — guided case creation (after second review)
+
+Feedback: creating a case meant editing raw JSON, which is not a realistic way to capture an
+onboarding application.
+
+13. [x] `GET /api/samples` exposes the bundled synthetic scenarios
+14. [x] Guided form with one section per part of the case contract; type-aware document cards,
+    beneficial owners for companies, and a synthetic applicant generator
+15. [x] "Start from a sample" and "Upload JSON" both load into the form for review before creation
+16. [x] Server (zod) validation errors are mapped onto the matching form fields
+17. [x] Tests: generated cases satisfy the API contract; dot-path, copy and import helpers

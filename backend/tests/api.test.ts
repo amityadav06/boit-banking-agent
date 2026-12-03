@@ -136,3 +136,12 @@ describe('Live run stream (SSE)', () => {
     await request(app).post(`/api/cases/${created.body.id}/runs`).send({ autonomyMode: 'EXCEPTION_ONLY' }).expect(409);
   });
 });
+
+describe('Sample cases endpoint', () => {
+  it('serves the validated synthetic samples', async () => {
+    const app = createApp(testContainer());
+    const res = await request(app).get('/api/samples').expect(200);
+    expect(res.body).toHaveLength(6);
+    expect((res.body as Array<{ synthetic: boolean }>).every((s) => s.synthetic)).toBe(true);
+  });
+});
