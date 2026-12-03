@@ -105,9 +105,16 @@ export class Supervisor {
     if (run.status !== 'AWAITING_HUMAN_REVIEW') throw conflict(`Run is ${run.status}, not awaiting review`);
 
     const recommended = run.recommendation?.decision ?? 'REFER';
+    // A justification is required whenever the human is the one forming the decision:
+    // deciding a case the AI referred, or overriding the AI.
+    const humanFormsDecision = recommended === 'REFER' || recommended !== review.decision;
     const agrees = recommended === review.decision;
-    if (!agrees && review.comment.length < OVERRIDE_COMMENT_MIN_LENGTH) {
-      throw badRequest(`Overriding the ${recommended} recommendation requires a justification of at least ${OVERRIDE_COMMENT_MIN_LENGTH} characters`);
+    if (humanFormsDecision && review.comment.length < OVERRIDE_COMMENT_MIN_LENGTH) {
+      throw badRequest(
+        recommended === 'REFER'
+          ? `Deciding a referred case requires a justification of at least ${OVERRIDE_COMMENT_MIN_LENGTH} characters`
+          : `Overriding the ${recommended} recommendation requires a justification of at least ${OVERRIDE_COMMENT_MIN_LENGTH} characters`,
+      );
     }
 
     repos.actions.insertReview({

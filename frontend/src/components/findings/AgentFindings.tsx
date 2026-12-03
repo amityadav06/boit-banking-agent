@@ -1,0 +1,121 @@
+import type { AgentDescriptor, RunDetail } from '../../types';
+import { DECISION_LABEL, decisionTone, humanize, percent } from '../../lib/format';
+import { Badge } from '../common/Badge';
+import { EmptyState } from '../common/Feedback';
+import { AgentCard } from './AgentCard';
+
+export function AgentFindings({ detail, agents }: { detail: RunDetail; agents: AgentDescriptor[] }) {
+  const goal = (name: AgentDescriptor['name']) => agents.find((a) => a.name === name)?.goal;
+  const { DOCUMENT_COMPLETENESS: docs, IDENTITY_CONSISTENCY: id, RISK_INDICATOR: risk, RECOMMENDATION: rec } = detail.agentResults;
+
+  if (!docs && !id && !risk && !rec) return <EmptyState title="No agent output for this run" />;
+
+  return (
+    <div className="findings-layout">
+      {rec && (
+        <AgentCard
+          result={rec}
+          goal={goal('RECOMMENDATION')}
+          headline={
+            <>
+              <Badge tone={decisionTone(rec.output.decision)}>{DECISION_LABEL[rec.output.decision]}</Badge>
+              <span className="muted">confidence {percent(rec.output.confidence)}</span>
+            </>
+          }
+        >
+          <table className="table table--compact">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Outcome</th>
+                <th>Basis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rec.output.basis.map((b) => (
+                <tr key={`${b.rule}-${b.detail}`}>
+                  <td className="mono small">{b.rule}</td>
+                  <td>
+                    <Badge tone={decisionTone(b.outcome)}>{b.outcome}</Badge>
+                  </td>
+                  <td>{b.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </AgentCard>
+      )}
+
+      <div className="agent-grid">
+        {docs && (
+          <AgentCard
+            result={docs}
+            goal={goal('DOCUMENT_COMPLETENESS')}
+            headline={
+              <>
+                <Badge tone={docs.output.status === 'COMPLETE' ? 'success' : 'warning'}>{humanize(docs.output.status)}</Badge>
+                <span className="muted">{percent(docs.output.completenessScore)} of requirements met</span>
+              </>
+            }
+          >
+            {docs.output.requirements.length > 0 && (
+              <ul className="checklist">
+                {docs.output.requirements.map((r) => (
+                  <li key={r.requirement} className={r.satisfied ? 'is-pass' : 'is-fail'}>
+                    {r.requirement}
+                    {r.satisfiedBy && <span className="muted small"> · {r.satisfiedBy}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AgentCard>
+        )}
+
+        {id && (
+          <AgentCard
+            result={id}
+            goal={goal('IDENTITY_CONSISTENCY')}
+            headline={
+              <>
+                <Badge tone={id.output.status === 'CONSISTENT' ? 'success' : id.output.status === 'INCONSISTENT' ? 'danger' : 'warning'}>
+                  {humanize(id.output.status)}
+                </Badge>
+                <span className="muted">{percent(id.output.matchScore)} checks passed</span>
+              </>
+            }
+          >
+            {id.output.checks.length > 0 && (
+              <ul className="checklist">
+                {id.output.checks.map((c) => (
+                  <li key={c.name} className={c.passed ? 'is-pass' : 'is-fail'}>
+                    {c.detail}
+                    {c.critical && !c.passed && <span className="text-danger small"> · critical</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AgentCard>
+        )}
+
+        {risk && (
+          <AgentCard
+            result={risk}
+            goal={goal('RISK_INDICATOR')}
+            headline={
+              <>
+                <Badge tone={risk.output.riskLevel === 'LOW' ? 'success' : risk.output.riskLevel === 'MEDIUM' ? 'warning' : 'danger'}>
+                  {humanize(risk.output.riskLevel)} risk
+                </Badge>
+                <span className="muted">score {risk.output.riskScore}/100</span>
+              </>
+            }
+          >
+            <div className="meter" aria-label={`Risk score ${risk.output.riskScore} of 100`}>
+              <div className="meter__fill" style={{ width: `${risk.output.riskScore}%` }} />
+            </div>
+          </AgentCard>
+        )}
+      </div>
+    </div>
+  );
+}

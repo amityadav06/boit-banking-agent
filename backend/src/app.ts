@@ -15,7 +15,17 @@ export function createApp(container: Container, opts: { corsOrigin?: string } = 
   app.use(helmet());
   app.use(cors({ origin: opts.corsOrigin ?? false }));
   app.use(express.json({ limit: '256kb' }));
-  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
+  app.use(
+    pinoHttp({
+      logger,
+      autoLogging: { ignore: (req) => req.url === '/api/health' },
+      // Log only what is needed for tracing — never request bodies (they contain case data).
+      serializers: {
+        req: (req: { method: string; url: string }) => ({ method: req.method, url: req.url }),
+        res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+      },
+    }),
+  );
 
   app.use('/api', metaRouter(container));
   app.use('/api/cases', casesRouter(container));

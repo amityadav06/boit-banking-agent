@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import { useCaseReview } from '../../hooks/useCaseReview';
+import type { AgentDescriptor, AutonomyMode } from '../../types';
+import { CASE_STATUS_LABEL, RUN_STATUS_LABEL, caseStatusTone, formatDateTime } from '../../lib/format';
+import { Badge } from '../common/Badge';
+import { EmptyState, ErrorNotice, Spinner } from '../common/Feedback';
+import { TabPanel, Tabs } from '../common/Tabs';
+import { AgentFindings } from '../findings/AgentFindings';
+import { AuditLog } from '../review/AuditLog';
+import { HumanReviewPanel } from '../review/HumanReviewPanel';
+import { ExecutionTimeline } from '../trace/ExecutionTimeline';
+import { CaseProfile } from './CaseProfile';
+import { OutcomeBanner } from './OutcomeBanner';
+import { RunControls } from './RunControls';
+
+type TabKey = 'findings' | 'trace' | 'case' | 'audit';
+
+export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agents: AgentDescriptor[]; onChanged: () => void }) {
+  const r = useCaseReview(caseId, onChanged);
+  const [mode, setMode] = useState<AutonomyMode>('HUMAN_APPROVAL_REQUIRED');
+  const [tab, setTab] = useState<TabKey>('findings');
+  const kase = r.kase.data;
+  const detail = r.runDetail.data;
+  const runs = r.runs.data ?? [];
+
+  useEffect(() => setTab(detail ? 'findings' : 'case'), [caseId, detail === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (r.kase.error) return <ErrorNotice error={r.kase.error} />;
+  if (!kase) return <Spinner />;
+
+  const final = kase.status === 'APPROVED' || kase.status === 'REJECTED';
+  const disabledReason = final ? `Case already ${kase.status.toLowerCase()} — decisions are final.` : null;
+
+  return (
+    <div className="detail">
+      <header className="detail__header">
+        <div>
+          <div className="detail__title">
+            <h2>{kase.reference}</h2>
+            <Badge tone={caseStatusTone(kase.status)}>{CASE_STATUS_LABEL[kase.status]}</Badge>
+          </div>
+          <p className="muted">
+            {kase.customer.fullName} · {kase.customer.customerType.replace('_', ' ').toLowerCase()} ·{' '}
+            {kase.customer.productRequested.replace(/_/g, ' ').toLowerCase()}
+          </p>
+        </div>
+        {runs.length > 0 && (
+          <label className="field field--inline">
+            <span className="label">Run</span>
+            <select value={r.selectedRunId ?? ''} onChange={(e) => r.setSelectedRunId(e.target.value)}>
+              {runs.map((run, i) => (
+                <option key={run.id} value={run.id}>
+                  #{runs.length - i} · {formatDateTime(run.startedAt)} · {RUN_STATUS_LABEL[run.status]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </header>
+
+      <OutcomeBanner detail={detail} mode={mode} />
+
+      <RunControls mode={mode} onModeChange={setMode} disabledReason={disabledReason} busy={r.busy} onRun={(f) => void r.startRun(mode, f)} />
+
+      {r.actionError && <ErrorNotice error={r.actionError} />}
+
+      {detail?.run.status === 'AWAITING_HUMAN_REVIEW' && (
+        <HumanReviewPanel key={detail.run.id} detail={detail} busy={r.busy} onSubmit={(rev) => void r.submitReview(detail.run.id, rev)} />
+      )}
+
+      <Tabs<TabKey>
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { key: 'findings', label: 'Agent findings' },
+          { key: 'trace', label: 'Execution trace', ...(detail ? { count: detail.trace.length } : {}) },
+          { key: 'case', label: 'Case data' },
+          { key: 'audit', label: 'Audit log', ...(detail ? { count: detail.audit.length } : {}) },
+        ]}
+      />
+
+      <TabPanel>
+        {tab === 'case' && <CaseProfile kase={kase} />}
+        {tab !== 'case' && !detail && (
+          r.runDetail.loading ? <Spinner /> : <EmptyState title="No review yet">Choose an autonomy mode and run the agent review.</EmptyState>
+        )}
+        {tab === 'findings' && detail && <AgentFindings detail={detail} agents={agents} />}
+        {tab === 'trace' && detail && <ExecutionTimeline detail={detail} />}
+        {tab === 'audit' && detail && <AuditLog detail={detail} />}
+      </TabPanel>
+    </div>
+  );
+}

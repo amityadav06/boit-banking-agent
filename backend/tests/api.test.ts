@@ -49,3 +49,22 @@ describe('HTTP API', () => {
     await request(app).post(`/api/cases/${created.body.id}/runs`).send({ autonomyMode: 'FULLY_AUTONOMOUS' }).expect(400);
   });
 });
+
+describe('Human review justification', () => {
+  it('requires a justification to decide a referred case', async () => {
+    const c = testContainer();
+    const app = createApp(c);
+    const created = await request(app).post('/api/cases').send(sample('CASE-1002')).expect(201);
+    const run = await request(app).post(`/api/cases/${created.body.id}/runs`).send({ autonomyMode: 'EXCEPTION_ONLY' }).expect(201);
+    expect(run.body.run.recommendation.decision).toBe('REFER');
+
+    const res = await request(app).post(`/api/runs/${run.body.run.id}/review`).send({ reviewer: 'Reviewer T', decision: 'REJECT' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toMatch(/referred case/);
+
+    await request(app)
+      .post(`/api/runs/${run.body.run.id}/review`)
+      .send({ reviewer: 'Reviewer T', decision: 'REJECT', comment: 'Customer did not supply proof of address after two requests.' })
+      .expect(200);
+  });
+});
