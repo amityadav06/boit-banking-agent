@@ -11,6 +11,8 @@ import type {
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
+export const streamUrl = (runId: string): string => `${BASE}/runs/${runId}/stream`;
+
 export interface ApiErrorDetail {
   path: string;
   message: string;
@@ -52,8 +54,9 @@ export const api = {
   getCase: (id: string) => request<OnboardingCase>(`/cases/${id}`),
   createCase: (payload: unknown) => post<OnboardingCase>('/cases', payload),
   listRuns: (caseId: string) => request<WorkflowRun[]>(`/cases/${caseId}/runs`),
+  /** Returns 202 immediately; follow progress with the run stream. */
   startRun: (caseId: string, autonomyMode: AutonomyMode, faults: FaultPlan[]) =>
-    post<RunDetail>(`/cases/${caseId}/runs`, { autonomyMode, faults }),
+    post<{ run: WorkflowRun }>(`/cases/${caseId}/runs`, { autonomyMode, faults }),
   getRun: (runId: string) => request<RunDetail>(`/runs/${runId}`),
   submitReview: (runId: string, review: { reviewer: string; decision: HumanDecision; comment: string }) =>
     post<RunDetail>(`/runs/${runId}/review`, review),

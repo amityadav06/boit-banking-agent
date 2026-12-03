@@ -4,13 +4,16 @@ import type { LLMProvider } from '../llm/index.js';
 
 /**
  * What an agent is given at execution time. Note what is NOT here: no repositories,
- * no action executor, no HTTP clients. Agents can reason and explain; they cannot act.
+ * no action executor, no HTTP clients. Agents can reason, explain and narrate their
+ * progress; they cannot act.
  */
 export interface AgentContext {
   runId: string;
   attempt: number;
   llm: LLMProvider;
   signal: AbortSignal;
+  /** Report a human-readable step (written to the trace and streamed to the UI). */
+  progress(step: string): void;
 }
 
 /**

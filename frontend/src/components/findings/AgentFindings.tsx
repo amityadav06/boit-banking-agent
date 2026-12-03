@@ -1,17 +1,42 @@
-import type { AgentDescriptor, RunDetail } from '../../types';
-import { DECISION_LABEL, decisionTone, humanize, percent } from '../../lib/format';
+import type { AgentDescriptor, AgentName, RunDetail } from '../../types';
+import { AGENT_LABEL, DECISION_LABEL, decisionTone, humanize, percent } from '../../lib/format';
+import type { RunProgress } from '../../lib/runProgress';
 import { Badge } from '../common/Badge';
 import { EmptyState } from '../common/Feedback';
 import { AgentCard } from './AgentCard';
 
-export function AgentFindings({ detail, agents }: { detail: RunDetail; agents: AgentDescriptor[] }) {
+/** Shown in place of an agent's card until its structured output arrives. */
+function PendingAgentCard({ name, goal, progress }: { name: AgentName; goal: string | undefined; progress: RunProgress }) {
+  const s = progress.agents[name];
+  const working = s.state === 'running' || s.state === 'retrying' || s.state === 'queued';
+  return (
+    <article className="agent-card agent-card--pending" aria-busy={working}>
+      <header className="agent-card__header">
+        <div>
+          <h4>{AGENT_LABEL[name]} agent</h4>
+          {goal && <p className="muted small">{goal}</p>}
+        </div>
+        <Badge tone={s.state === 'retrying' ? 'warning' : working ? 'accent' : 'neutral'}>
+          {s.state === 'idle' ? 'Waiting for hand-off' : s.state === 'retrying' ? 'Retrying…' : 'Analysing…'}
+        </Badge>
+      </header>
+      <p className="agent-card__live">{s.lastStep ?? (name === 'RECOMMENDATION' ? 'Waits for all three specialists' : 'Queued by supervisor')}</p>
+      <div className="skeleton" />
+      <div className="skeleton skeleton--short" />
+    </article>
+  );
+}
+
+export function AgentFindings({ detail, agents, progress, live }: { detail: RunDetail; agents: AgentDescriptor[]; progress: RunProgress; live: boolean }) {
   const goal = (name: AgentDescriptor['name']) => agents.find((a) => a.name === name)?.goal;
   const { DOCUMENT_COMPLETENESS: docs, IDENTITY_CONSISTENCY: id, RISK_INDICATOR: risk, RECOMMENDATION: rec } = detail.agentResults;
 
-  if (!docs && !id && !risk && !rec) return <EmptyState title="No agent output for this run" />;
+  if (!live && !docs && !id && !risk && !rec) return <EmptyState title="No agent output for this run" />;
+  const pending = (name: AgentName) => live && <PendingAgentCard name={name} goal={goal(name)} progress={progress} />;
 
   return (
     <div className="findings-layout">
+      {!rec && pending('RECOMMENDATION')}
       {rec && (
         <AgentCard
           result={rec}
@@ -47,6 +72,7 @@ export function AgentFindings({ detail, agents }: { detail: RunDetail; agents: A
       )}
 
       <div className="agent-grid">
+        {!docs && pending('DOCUMENT_COMPLETENESS')}
         {docs && (
           <AgentCard
             result={docs}
@@ -71,6 +97,7 @@ export function AgentFindings({ detail, agents }: { detail: RunDetail; agents: A
           </AgentCard>
         )}
 
+        {!id && pending('IDENTITY_CONSISTENCY')}
         {id && (
           <AgentCard
             result={id}
@@ -97,6 +124,7 @@ export function AgentFindings({ detail, agents }: { detail: RunDetail; agents: A
           </AgentCard>
         )}
 
+        {!risk && pending('RISK_INDICATOR')}
         {risk && (
           <AgentCard
             result={risk}

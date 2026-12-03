@@ -7,6 +7,7 @@ import type { Repositories } from './db/repositories/index.js';
 import { createRepositories } from './db/repositories/index.js';
 import type { LLMProvider } from './llm/index.js';
 import { createLLMProvider } from './llm/index.js';
+import { RunEventBus } from './orchestrator/runEvents.js';
 import { Supervisor } from './orchestrator/supervisor.js';
 
 /** Composition root: the one place where concrete dependencies are wired together. */
@@ -17,6 +18,7 @@ export interface Container {
   llm: LLMProvider;
   executor: ActionExecutor;
   supervisor: Supervisor;
+  events: RunEventBus;
   allowAdmin: boolean;
 }
 
@@ -26,6 +28,7 @@ export type ContainerEnv = Pick<
   | 'LLM_PROVIDER'
   | 'ANTHROPIC_API_KEY'
   | 'ANTHROPIC_MODEL'
+  | 'MOCK_LLM_LATENCY_MS'
   | 'AGENT_MAX_ATTEMPTS'
   | 'AGENT_TIMEOUT_MS'
   | 'AGENT_RETRY_BASE_DELAY_MS'
@@ -33,7 +36,8 @@ export type ContainerEnv = Pick<
 >;
 
 export function createContainer(db: DB, env: ContainerEnv, overrides: { llm?: LLMProvider } = {}): Container {
-  const repos = createRepositories(db);
+  const events = new RunEventBus();
+  const repos = createRepositories(db, events);
   const agents = createAgentRegistry();
   const llm = overrides.llm ?? createLLMProvider(env);
   const executor = new ActionExecutor(db, repos);
@@ -51,5 +55,5 @@ export function createContainer(db: DB, env: ContainerEnv, overrides: { llm?: LL
       autoExecuteMinConfidence: env.AUTO_EXECUTE_MIN_CONFIDENCE,
     },
   });
-  return { db, repos, agents, llm, executor, supervisor, allowAdmin: env.NODE_ENV !== 'production' };
+  return { db, repos, agents, llm, executor, supervisor, events, allowAdmin: env.NODE_ENV !== 'production' };
 }

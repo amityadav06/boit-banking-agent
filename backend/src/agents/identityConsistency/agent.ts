@@ -13,8 +13,10 @@ export class IdentityConsistencyAgent implements Agent<'IDENTITY_CONSISTENCY'> {
   readonly outputSchema = IdentityConsistencyOutputSchema;
 
   async execute(input: IdentityConsistencyInput, ctx: AgentContext): Promise<IdentityConsistencyOutput> {
+    ctx.progress(`Cross-checking declared ${input.identity.idType.toLowerCase().replace('_', ' ')} details against ${input.documents.length} document(s)`);
     const checks = runIdentityChecks(input);
     const { status, findings, matchScore } = summariseIdentity(checks);
+    ctx.progress(`${checks.filter((c) => c.passed).length}/${checks.length} identity checks passed → ${status}`);
     const explanation = await explainSafely(ctx, {
       agent: this.name,
       outcome: status,

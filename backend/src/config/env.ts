@@ -16,6 +16,8 @@ const EnvSchema = z.object({
   LLM_PROVIDER: z.enum(['mock', 'anthropic']).default('mock'),
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
+  /** Simulated LLM latency for the mock provider so the agent workflow is observable in the UI. */
+  MOCK_LLM_LATENCY_MS: z.coerce.number().int().min(0).max(10_000).default(900),
   AGENT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
   AGENT_TIMEOUT_MS: z.coerce.number().int().min(100).default(8000),
   AGENT_RETRY_BASE_DELAY_MS: z.coerce.number().int().min(0).default(150),

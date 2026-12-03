@@ -13,7 +13,11 @@ export class DocumentCompletenessAgent implements Agent<'DOCUMENT_COMPLETENESS'>
   readonly outputSchema = DocumentCompletenessOutputSchema;
 
   async execute(input: DocumentCompletenessInput, ctx: AgentContext): Promise<DocumentCompletenessOutput> {
+    ctx.progress(`Determining required documents for a ${input.customerType.toLowerCase().replace('_', ' ')} applying for ${input.productRequested.toLowerCase().replace('_', ' ')}`);
     const result = assessDocuments(input);
+    ctx.progress(
+      `Checked ${input.documents.length} document(s) against ${result.requirements.length} requirement(s): ${result.missingRequirements.length} missing, ${result.problemDocuments.length} with issues`,
+    );
     const explanation = await explainSafely(ctx, {
       agent: this.name,
       outcome: result.status,

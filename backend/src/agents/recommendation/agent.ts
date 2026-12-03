@@ -12,7 +12,10 @@ export class RecommendationAgent implements Agent<'RECOMMENDATION'> {
   readonly outputSchema = RecommendationOutputSchema;
 
   async execute(input: RecommendationInput, ctx: AgentContext): Promise<RecommendationOutput> {
+    const degraded = [input.documentCompleteness, input.identityConsistency, input.riskIndicator].filter((u) => u.degraded).length;
+    ctx.progress(`Consolidating 3 specialist outputs${degraded ? ` (${degraded} degraded — treated conservatively)` : ''}`);
     const result = decide(input);
+    ctx.progress(`Applied decision rules ${result.basis.map((b) => b.rule.split('_')[0]).join(', ')} → ${result.decision}`);
     const explanation = await explainSafely(ctx, {
       agent: this.name,
       outcome: `${result.decision} (confidence ${Math.round(result.confidence * 100)}%)`,

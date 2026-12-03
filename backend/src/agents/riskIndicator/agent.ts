@@ -12,7 +12,9 @@ export class RiskIndicatorAgent implements Agent<'RISK_INDICATOR'> {
   readonly outputSchema = RiskIndicatorOutputSchema;
 
   async execute(input: RiskIndicatorInput, ctx: AgentContext): Promise<RiskIndicatorOutput> {
+    ctx.progress('Evaluating sanctions, PEP, adverse media, country and activity indicators');
     const { level, score, factors } = scoreRisk(input);
+    ctx.progress(`${factors.length} risk factor(s) identified → score ${score}/100 (${level})`);
     const findings = riskFindings(factors);
     const explanation = await explainSafely(ctx, {
       agent: this.name,

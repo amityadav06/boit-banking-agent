@@ -14,6 +14,7 @@ export function testContainer(overrides: { llm?: LLMProvider; maxAttempts?: numb
       LLM_PROVIDER: 'mock',
       ANTHROPIC_API_KEY: undefined,
       ANTHROPIC_MODEL: 'unused',
+      MOCK_LLM_LATENCY_MS: 0,
       AGENT_MAX_ATTEMPTS: overrides.maxAttempts ?? 3,
       AGENT_TIMEOUT_MS: overrides.timeoutMs ?? 200,
       AGENT_RETRY_BASE_DELAY_MS: 0,

@@ -22,6 +22,7 @@ import {
   TraceEventTypeSchema,
 } from '../../contracts/index.js';
 import { nowIso } from '../../lib/time.js';
+import type { RunEventBus } from '../../orchestrator/runEvents.js';
 import type { AgentResultRow, AuditRow, RunRow, TraceRow } from './rows.js';
 
 export interface AuditInsert {
@@ -39,7 +40,10 @@ export interface AuditInsert {
 
 /** Persistence for workflow runs, agent results, the per-attempt audit log and the trace. */
 export class RunRepository {
-  constructor(private readonly db: DB) {}
+  constructor(
+    private readonly db: DB,
+    private readonly bus?: RunEventBus,
+  ) {}
 
   create(id: string, caseId: string, mode: AutonomyMode): WorkflowRun {
     const startedAt = nowIso();
@@ -169,29 +173,50 @@ export class RunRepository {
     message: string,
     agent: AgentName | null = null,
     payload: Record<string, unknown> | null = null,
-  ): void {
+  ): TraceEvent {
     // seq is computed inside the INSERT so concurrent agents in one run never collide.
-    this.db
+    const row = this.db
       .prepare(
         `INSERT INTO trace_events (run_id, seq, type, agent, message, payload_json, created_at)
-         VALUES (?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM trace_events WHERE run_id = ?), ?, ?, ?, ?, ?)`,
+         VALUES (?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM trace_events WHERE run_id = ?), ?, ?, ?, ?, ?)
+         RETURNING *`,
       )
-      .run(runId, runId, type, agent, message, payload ? JSON.stringify(payload) : null, nowIso());
+      .get(runId, runId, type, agent, message, payload ? JSON.stringify(payload) : null, nowIso()) as TraceRow;
+    const event = toTrace(row);
+    // Publish only after the event is durably written.
+    this.bus?.publish(event);
+    return event;
+  }
+
+  /** Mark runs that were executing when the process stopped as FAILED (they cannot resume). */
+  failInterruptedRuns(reason: string): string[] {
+    const rows = this.db
+      .prepare(`SELECT id FROM workflow_runs WHERE status IN ('PENDING','ANALYSING','RECOMMENDING')`)
+      .all() as Array<{ id: string }>;
+    for (const { id } of rows) {
+      this.updateStatus(id, 'FAILED', { error: reason, completed: true });
+      this.appendTrace(id, 'RUN_FAILED', `${reason}. No action was executed.`);
+    }
+    return rows.map((r) => r.id);
   }
 
   listTrace(runId: string): TraceEvent[] {
     const rows = this.db.prepare('SELECT * FROM trace_events WHERE run_id = ? ORDER BY seq').all(runId) as TraceRow[];
-    return rows.map((r) => ({
-      id: r.id,
-      runId: r.run_id,
-      seq: r.seq,
-      type: TraceEventTypeSchema.parse(r.type),
-      agent: r.agent === null ? null : AgentNameSchema.parse(r.agent),
-      message: r.message,
-      payload: r.payload_json === null ? null : (JSON.parse(r.payload_json) as Record<string, unknown>),
-      createdAt: r.created_at,
-    }));
+    return rows.map(toTrace);
   }
+}
+
+function toTrace(r: TraceRow): TraceEvent {
+  return {
+    id: r.id,
+    runId: r.run_id,
+    seq: r.seq,
+    type: TraceEventTypeSchema.parse(r.type),
+    agent: r.agent === null ? null : AgentNameSchema.parse(r.agent),
+    message: r.message,
+    payload: r.payload_json === null ? null : (JSON.parse(r.payload_json) as Record<string, unknown>),
+    createdAt: r.created_at,
+  };
 }
 
 function toRun(row: RunRow): WorkflowRun {

@@ -8,6 +8,9 @@ import { logger } from './lib/logger.js';
 const db = openDatabase(resolveDatabasePath());
 const container = createContainer(db, env);
 
+const interrupted = container.supervisor.recoverInterruptedRuns();
+if (interrupted > 0) logger.warn({ interrupted }, 'Marked runs interrupted by the previous shutdown as FAILED');
+
 // First boot convenience: seed synthetic cases into an empty database.
 if (container.repos.cases.list().length === 0) {
   logger.info({ count: seedDatabase(container.repos) }, 'Seeded synthetic sample cases');

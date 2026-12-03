@@ -55,6 +55,7 @@ export const TraceEventTypeSchema = z.enum([
   'STATE_TRANSITION',
   'HANDOFF',
   'AGENT_STARTED',
+  'AGENT_PROGRESS',
   'AGENT_ATTEMPT_FAILED',
   'AGENT_SUCCEEDED',
   'AGENT_FALLBACK',
@@ -145,6 +146,12 @@ export const HumanReviewRequestSchema = z.object({
   comment: z.string().trim().max(2000).default(''),
 });
 export type HumanReviewRequest = z.infer<typeof HumanReviewRequestSchema>;
+
+/** Run states in which the workflow is still executing (agents may emit events). */
+export const ACTIVE_RUN_STATES: readonly RunStatus[] = ['PENDING', 'ANALYSING', 'RECOMMENDING'];
+
+/** Events that end a live stream: the run has stopped executing (finished, failed or parked for a human). */
+export const STREAM_END_EVENTS: readonly TraceEventType[] = ['RUN_COMPLETED', 'RUN_FAILED', 'HUMAN_REVIEW_REQUESTED'];
 
 export const decisionToAction = (d: Exclude<Decision, 'REFER'> | HumanDecision): ActionType =>
   d === 'APPROVE' ? 'APPROVE_ONBOARDING' : 'REJECT_ONBOARDING';

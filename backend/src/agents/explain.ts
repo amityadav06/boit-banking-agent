@@ -8,6 +8,7 @@ import type { AgentContext } from './types.js';
  * to a deterministic template, so an LLM outage never changes or blocks a decision.
  */
 export async function explainSafely(ctx: AgentContext, request: ExplanationRequest): Promise<string> {
+  ctx.progress(`Writing explanation with the ${ctx.llm.name} LLM`);
   try {
     return await ctx.llm.explain(request, ctx.signal);
   } catch (err) {

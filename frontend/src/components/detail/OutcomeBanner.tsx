@@ -3,7 +3,17 @@ import { AUTONOMY_LABEL, DECISION_LABEL, RUN_STATUS_LABEL, decisionTone, formatD
 import { Badge } from '../common/Badge';
 
 /** Always-visible summary: autonomy mode, AI recommendation, and the executed outcome (kept visually separate). */
-export function OutcomeBanner({ detail, mode }: { detail: RunDetail | null; mode: AutonomyMode }) {
+export function OutcomeBanner({
+  detail,
+  mode,
+  live,
+  latestMessage,
+}: {
+  detail: RunDetail | null;
+  mode: AutonomyMode;
+  live: boolean;
+  latestMessage: string | null;
+}) {
   const run = detail?.run;
   const rec = run?.recommendation;
   const action = detail?.actions[0];
@@ -28,6 +38,14 @@ export function OutcomeBanner({ detail, mode }: { detail: RunDetail | null; mode
             </div>
             <p className="outcome__explanation">{rec.explanation}</p>
           </>
+        ) : live ? (
+          <div className="outcome__working">
+            <span className="spinner__dot" aria-hidden />
+            <div>
+              <strong>Agents are reviewing this case…</strong>
+              {latestMessage && <p className="muted small">{latestMessage}</p>}
+            </div>
+          </div>
         ) : (
           <span className="muted">{run?.status === 'FAILED' ? `Run failed: ${run.error ?? 'unknown error'}` : 'Not reviewed yet — run the agents.'}</span>
         )}
@@ -44,6 +62,8 @@ export function OutcomeBanner({ detail, mode }: { detail: RunDetail | null; mode
               {formatDateTime(action.executedAt)}
             </span>
           </>
+        ) : live ? (
+          <Badge tone="accent">Pending — decided after review</Badge>
         ) : run?.status === 'AWAITING_HUMAN_REVIEW' ? (
           <Badge tone="warning">Awaiting human decision</Badge>
         ) : (

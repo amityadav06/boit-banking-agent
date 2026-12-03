@@ -6,6 +6,7 @@ import type {
   AgentExecutionResult,
   AgentName,
   HumanReviewRequest,
+  OnboardingCase,
   RunDetail,
   RunStatus,
   StartRunRequest,
@@ -59,7 +60,17 @@ export class Supervisor {
     validateWorkflow(this.workflow);
   }
 
+  /** Start a run and wait for it to stop executing (used by tests and scripts). */
   async startRun(caseId: string, request: StartRunRequest): Promise<RunDetail> {
+    return this.beginRun(caseId, request).done;
+  }
+
+  /**
+   * Validate and create a run synchronously, then execute the workflow in the background.
+   * Callers get the run id immediately and follow progress via the trace event stream.
+   * `done` never rejects: failures are captured as a FAILED run.
+   */
+  beginRun(caseId: string, request: StartRunRequest): { run: WorkflowRun; done: Promise<RunDetail> } {
     const { repos } = this.deps;
     const kase = repos.cases.findById(caseId);
     if (!kase) throw notFound('Case');
@@ -83,6 +94,26 @@ export class Supervisor {
     });
     repos.cases.updateStatus(caseId, 'IN_REVIEW');
 
+    const snapshot = { ...run };
+    const done = this.execute(run, kase, request);
+    return { run: snapshot, done };
+  }
+
+  /** Fail runs left executing by a previous process and release their cases. */
+  recoverInterruptedRuns(): number {
+    const { repos } = this.deps;
+    const ids = repos.runs.failInterruptedRuns('Run interrupted by a server restart');
+    for (const id of ids) {
+      const run = repos.runs.findById(id);
+      if (run && !repos.actions.findActionByCase(run.caseId)) repos.cases.updateStatus(run.caseId, 'NEW');
+    }
+    return ids.length;
+  }
+
+  private async execute(run: WorkflowRun, kase: OnboardingCase, request: StartRunRequest): Promise<RunDetail> {
+    const { repos } = this.deps;
+    const runId = run.id;
+    const caseId = kase.id;
     try {
       const results = await this.executeGraph(run, { kase, results: {} }, request);
       this.decideAndHandOff(run, results);

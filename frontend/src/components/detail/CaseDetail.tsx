@@ -8,6 +8,7 @@ import { TabPanel, Tabs } from '../common/Tabs';
 import { AgentFindings } from '../findings/AgentFindings';
 import { AuditLog } from '../review/AuditLog';
 import { HumanReviewPanel } from '../review/HumanReviewPanel';
+import { AgentPipeline } from '../trace/AgentPipeline';
 import { ExecutionTimeline } from '../trace/ExecutionTimeline';
 import { CaseProfile } from './CaseProfile';
 import { OutcomeBanner } from './OutcomeBanner';
@@ -24,6 +25,10 @@ export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agen
   const runs = r.runs.data ?? [];
 
   useEffect(() => setTab(detail ? 'findings' : 'case'), [caseId, detail === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  // While agents work, show the live agent cards; they fill in as each agent reports back.
+  useEffect(() => {
+    if (r.live) setTab('findings');
+  }, [r.live]);
 
   if (r.kase.error) return <ErrorNotice error={r.kase.error} />;
   if (!kase) return <Spinner />;
@@ -58,13 +63,15 @@ export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agen
         )}
       </header>
 
-      <OutcomeBanner detail={detail} mode={mode} />
+      <OutcomeBanner detail={detail} mode={mode} live={r.live} latestMessage={r.progress.latestMessage} />
 
       <RunControls mode={mode} onModeChange={setMode} disabledReason={disabledReason} busy={r.busy} onRun={(f) => void r.startRun(mode, f)} />
 
       {r.actionError && <ErrorNotice error={r.actionError} />}
 
-      {detail?.run.status === 'AWAITING_HUMAN_REVIEW' && (
+      {detail && <AgentPipeline progress={r.progress} live={r.live} />}
+
+      {detail?.run.status === 'AWAITING_HUMAN_REVIEW' && !r.live && (
         <HumanReviewPanel key={detail.run.id} detail={detail} busy={r.busy} onSubmit={(rev) => void r.submitReview(detail.run.id, rev)} />
       )}
 
@@ -73,7 +80,7 @@ export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agen
         onChange={setTab}
         tabs={[
           { key: 'findings', label: 'Agent findings' },
-          { key: 'trace', label: 'Execution trace', ...(detail ? { count: detail.trace.length } : {}) },
+          { key: 'trace', label: r.live ? 'Execution trace · live' : 'Execution trace', ...(detail ? { count: r.trace.length } : {}) },
           { key: 'case', label: 'Case data' },
           { key: 'audit', label: 'Audit log', ...(detail ? { count: detail.audit.length } : {}) },
         ]}
@@ -84,8 +91,8 @@ export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agen
         {tab !== 'case' && !detail && (
           r.runDetail.loading ? <Spinner /> : <EmptyState title="No review yet">Choose an autonomy mode and run the agent review.</EmptyState>
         )}
-        {tab === 'findings' && detail && <AgentFindings detail={detail} agents={agents} />}
-        {tab === 'trace' && detail && <ExecutionTimeline detail={detail} />}
+        {tab === 'findings' && detail && <AgentFindings detail={detail} agents={agents} progress={r.progress} live={r.live} />}
+        {tab === 'trace' && detail && <ExecutionTimeline trace={r.trace} live={r.live} />}
         {tab === 'audit' && detail && <AuditLog detail={detail} />}
       </TabPanel>
     </div>

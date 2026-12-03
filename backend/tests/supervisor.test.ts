@@ -107,6 +107,19 @@ describe('Supervisor workflow (integration, in-memory SQLite)', () => {
     expect(sha256({ b: 1, a: 2 })).toBe(sha256({ a: 2, b: 1 }));
   });
 
+  it('fails runs interrupted by a restart and releases the case, without executing anything', () => {
+    const c = testContainer();
+    const kase = c.repos.cases.create(sample('CASE-1001'));
+    const run = c.repos.runs.create('interrupted-run', kase.id, 'EXCEPTION_ONLY');
+    c.repos.runs.updateStatus(run.id, 'ANALYSING');
+    c.repos.cases.updateStatus(kase.id, 'IN_REVIEW');
+
+    expect(c.supervisor.recoverInterruptedRuns()).toBe(1);
+    expect(c.repos.runs.findById(run.id)?.status).toBe('FAILED');
+    expect(c.repos.cases.findById(kase.id)?.status).toBe('NEW');
+    expect(c.repos.actions.findActionByCase(kase.id)).toBeNull();
+  });
+
   it('rejects invalid state transitions', () => {
     expect(() => assertTransition('COMPLETED', 'ANALYSING')).toThrow(/Invalid run transition/);
   });

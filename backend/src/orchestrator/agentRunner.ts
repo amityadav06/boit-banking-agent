@@ -65,7 +65,16 @@ export async function runAgent<K extends AgentName>(
     try {
       const raw = await withTimeout(
         invokeWithFaults(deps.fault, agent.name, attempt, retry.timeoutMs, () =>
-          agent.execute(parsedInput.data, { runId, attempt, llm: deps.llm, signal: controller.signal }),
+          agent.execute(parsedInput.data, {
+            runId,
+            attempt,
+            llm: deps.llm,
+            signal: controller.signal,
+            // Progress from a timed-out (aborted) attempt is dropped so the trace stays truthful.
+            progress: (step) => {
+              if (!controller.signal.aborted) runs.appendTrace(runId, 'AGENT_PROGRESS', step, agent.name, { attempt });
+            },
+          }),
         ),
         retry.timeoutMs,
       );

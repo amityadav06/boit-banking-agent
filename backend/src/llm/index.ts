@@ -6,11 +6,13 @@ import type { LLMProvider } from './types.js';
 export type { ExplanationRequest, LLMProvider } from './types.js';
 export { MockLLMProvider, templateExplanation } from './mockProvider.js';
 
-export function createLLMProvider(env: Pick<Env, 'LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL'>): LLMProvider {
+export function createLLMProvider(
+  env: Pick<Env, 'LLM_PROVIDER' | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL' | 'MOCK_LLM_LATENCY_MS'>,
+): LLMProvider {
   switch (env.LLM_PROVIDER) {
     case 'anthropic':
       return new AnthropicLLMProvider(env.ANTHROPIC_API_KEY ?? '', env.ANTHROPIC_MODEL);
     case 'mock':
-      return new MockLLMProvider();
+      return new MockLLMProvider(env.MOCK_LLM_LATENCY_MS);
   }
 }
