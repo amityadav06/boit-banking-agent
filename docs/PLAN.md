@@ -6,37 +6,37 @@ decisions and the step-by-step build order. Items are ticked as they are complet
 ## 1. Requirements checklist
 
 ### Functional
-- [ ] Create / upload / select a synthetic onboarding case (JSON upload + template editor + list)
-- [ ] Case data: customer profile, identity, address, employment/company, documents, risk indicators
-- [ ] ≥ 3 specialised agents (we have 4): Document Completeness, Identity Consistency, Risk Indicator, Recommendation
-- [ ] Each agent has one clearly defined responsibility
-- [ ] Structured, typed (zod-validated) outputs passed between agents
-- [ ] Supervisor/orchestrator coordinates the workflow
-- [ ] Final recommendation: APPROVE / REJECT / REFER, with explanation of basis
-- [ ] UI shows execution trace, agent findings, final outcome
-- [ ] Graceful handling of agent failure / incomplete (schema-invalid) output
-- [ ] Autonomy modes: `HUMAN_APPROVAL_REQUIRED`, `EXCEPTION_ONLY`
-- [ ] Synthetic data only
+- [x] Create / upload / select a synthetic onboarding case (JSON upload + template editor + list)
+- [x] Case data: customer profile, identity, address, employment/company, documents, risk indicators
+- [x] ≥ 3 specialised agents (we have 4): Document Completeness, Identity Consistency, Risk Indicator, Recommendation
+- [x] Each agent has one clearly defined responsibility
+- [x] Structured, typed (zod-validated) outputs passed between agents
+- [x] Supervisor/orchestrator coordinates the workflow
+- [x] Final recommendation: APPROVE / REJECT / REFER, with explanation of basis
+- [x] UI shows execution trace, agent findings, final outcome
+- [x] Graceful handling of agent failure / incomplete (schema-invalid) output
+- [x] Autonomy modes: `HUMAN_APPROVAL_REQUIRED`, `EXCEPTION_ONLY`
+- [x] Synthetic data only
 
 ### Engineering
-- [ ] Strict TypeScript (no `any`) on both tiers
-- [ ] Clear frontend/backend separation (npm workspaces, REST API)
-- [ ] Explicit agent responsibilities (goal / input / output / fallback)
-- [ ] Typed contracts between agents (`backend/src/contracts`)
-- [ ] Workflow state management (explicit state machine, persisted)
-- [ ] Controlled hand-offs (declarative workflow graph, typed input selectors)
-- [ ] Defined termination conditions
-- [ ] Failure + retry handling (bounded retries, backoff, timeout, fallback)
-- [ ] Auditability (per-attempt audit rows with input hash) and explainability
-- [ ] Separation of AI recommendation vs executable action (`actionExecutor.ts` only)
-- [ ] Credible path to autonomous operation (policy engine, README section)
+- [x] Strict TypeScript (no `any`) on both tiers
+- [x] Clear frontend/backend separation (npm workspaces, REST API)
+- [x] Explicit agent responsibilities (goal / input / output / fallback)
+- [x] Typed contracts between agents (`backend/src/contracts`)
+- [x] Workflow state management (explicit state machine, persisted)
+- [x] Controlled hand-offs (declarative workflow graph, typed input selectors)
+- [x] Defined termination conditions
+- [x] Failure + retry handling (bounded retries, backoff, timeout, fallback)
+- [x] Auditability (per-attempt audit rows with input hash) and explainability
+- [x] Separation of AI recommendation vs executable action (`actionExecutor.ts` only)
+- [x] Credible path to autonomous operation (policy engine, README section)
 
 ### Deliverables
-- [ ] Source code, setup instructions, `.env.example`
-- [ ] Synthetic sample data + schema + seed script
-- [ ] README (architecture, agents, orchestration, assumptions, limitations, security, productionisation, autonomy roadmap, AI tool disclosure)
-- [ ] Meaningful automated tests
-- [ ] Clear commit history
+- [x] Source code, setup instructions, `.env.example`
+- [x] Synthetic sample data + schema + seed script
+- [x] README (architecture, agents, orchestration, assumptions, limitations, security, productionisation, autonomy roadmap, AI tool disclosure)
+- [x] Meaningful automated tests
+- [x] Clear commit history
 
 ## 2. Architecture
 
@@ -77,9 +77,9 @@ Termination conditions:
 ## 3. Build steps
 
 1. [x] Repo scaffold, CLAUDE.md, this plan
-2. [ ] Backend scaffold — TS config, Express app, env config, logger
-3. [ ] Contracts (zod) + DB schema, repositories, synthetic seed data
-4. [ ] Agents, LLM provider, orchestrator (retry runner, workflow graph, state machine)
-5. [ ] Autonomy policy, action executor, REST routes, automated tests
-6. [ ] React frontend (case list, detail, timeline, findings, review panel, upload)
-7. [ ] End-to-end verification, README, commit history
+2. [x] Backend scaffold — TS config, Express app, env config, logger
+3. [x] Contracts (zod) + DB schema, repositories, synthetic seed data
+4. [x] Agents, LLM provider, orchestrator (retry runner, workflow graph, state machine)
+5. [x] Autonomy policy, action executor, REST routes, automated tests
+6. [x] React frontend (case list, detail, timeline, findings, review panel, upload)
+7. [x] End-to-end verification, README, commit history
