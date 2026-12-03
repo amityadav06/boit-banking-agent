@@ -1,5 +1,6 @@
 import type { FaultPlan } from '../../types';
 
+/** A named failure scenario for the Failure simulation menu. */
 export interface FaultPreset {
   id: string;
   label: string;

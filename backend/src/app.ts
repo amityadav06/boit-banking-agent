@@ -9,6 +9,10 @@ import { errorHandler, notFoundHandler } from './routes/errorHandler.js';
 import { metaRouter } from './routes/meta.js';
 import { runsRouter } from './routes/runs.js';
 
+/**
+ * Build the Express app: security headers, CORS allow-list, body-size limit, request logging,
+ * API routes and error handling. Takes the container so tests can inject an in-memory setup.
+ */
 export function createApp(container: Container, opts: { corsOrigin?: string } = {}): express.Express {
   const app = express();
   app.disable('x-powered-by');

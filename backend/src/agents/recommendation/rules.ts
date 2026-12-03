@@ -1,12 +1,14 @@
 import type { Decision, Finding, RecommendationInput } from '../../contracts/index.js';
 import { round2 } from '../../lib/text.js';
 
+/** One rule that contributed to the decision, shown to reviewers as the decision basis. */
 export interface BasisEntry {
   rule: string;
   outcome: Decision;
   detail: string;
 }
 
+/** Confidence values per outcome. Approval confidence falls as the risk score rises. */
 export const CONFIDENCE = {
   HARD_STOP: 0.98,
   REFER: 0.9,

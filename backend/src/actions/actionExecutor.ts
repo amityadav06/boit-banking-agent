@@ -5,10 +5,12 @@ import { conflict, notFound } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { nowIso } from '../lib/time.js';
 
+/** Who allowed an action: a named policy version, or a named human reviewer. Required on every action. */
 export type ActionAuthorization =
   | { type: 'AUTONOMY_POLICY'; policyVersion: string }
   | { type: 'HUMAN'; reviewer: string };
 
+/** A request to change a case outcome, with its authorisation and justification. */
 export interface ExecuteActionCommand {
   runId: string;
   caseId: string;

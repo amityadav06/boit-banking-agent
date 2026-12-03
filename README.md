@@ -113,14 +113,14 @@ human reviews are all stored and shown in the UI.
 - **Live UI:** agent workflow board, streaming execution trace, findings that fill in progressively, audit log
 - Retries, timeouts, contract validation, fallbacks, failure simulation, restart recovery
 - Two autonomy modes, a versioned policy, human review with justification rules, idempotent actions
-- 59 automated tests (42 backend, 17 frontend), strict TypeScript with no `any`
+- 64 automated tests (42 backend, 22 frontend), strict TypeScript with no `any`
 
 ## Known limitations
 - No authentication. The reviewer name is free text.
 - Runs execute in-process. They are failed (not resumed) after a restart, and the event bus is single-instance.
 - SQLite with a single API instance.
 - Rules, thresholds and the document checklist are illustrative, not regulatory guidance.
-- Frontend tests cover the progress logic, the rich-text renderer and the case-draft helpers; there are no component or end-to-end tests.
+- Frontend tests cover the progress logic, the rich-text renderer, the case-draft helpers and the calendar maths; there are no component or end-to-end tests.
 
 ## Security considerations
 - Synthetic-only enforcement in the schema and UI. Agents receive only the fields their hand-off selects.

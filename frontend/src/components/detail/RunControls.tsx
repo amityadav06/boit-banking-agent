@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { AutonomyMode, FaultPlan } from '../../types';
 import { AUTONOMY_LABEL } from '../../lib/format';
+import { Select } from '../common/Select';
 import { FAULT_PRESETS } from './faultPresets';
+
+const FAULT_OPTIONS = FAULT_PRESETS.map((p) => ({ value: p.id, label: p.label }));
 
 interface Props {
   mode: AutonomyMode;
@@ -11,12 +14,15 @@ interface Props {
   onRun: (faults: FaultPlan[]) => void;
 }
 
+/** The two autonomy modes, with the hint shown on hover. */
 const MODES: { mode: AutonomyMode; hint: string }[] = [
   { mode: 'HUMAN_APPROVAL_REQUIRED', hint: 'Every recommendation waits for a human decision.' },
   { mode: 'EXCEPTION_ONLY', hint: 'Clean, high-confidence outcomes execute automatically; exceptions go to a human.' },
 ];
 
+/** Choose the autonomy mode and an optional failure simulation, then start an agent review. */
 export function RunControls({ mode, onModeChange, disabledReason, busy, onRun }: Props) {
+  const faultId = useId();
   const [presetId, setPresetId] = useState('none');
   const preset = FAULT_PRESETS.find((p) => p.id === presetId) ?? FAULT_PRESETS[0];
 
@@ -32,16 +38,12 @@ export function RunControls({ mode, onModeChange, disabledReason, busy, onRun }:
         ))}
       </fieldset>
 
-      <label className="field">
-        <span className="label">Failure simulation</span>
-        <select value={presetId} onChange={(e) => setPresetId(e.target.value)}>
-          {FAULT_PRESETS.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="field run-controls__fault">
+        <label className="label" htmlFor={faultId}>
+          Failure simulation
+        </label>
+        <Select id={faultId} value={presetId} options={FAULT_OPTIONS} onChange={setPresetId} />
+      </div>
 
       <div className="run-controls__action">
         <button

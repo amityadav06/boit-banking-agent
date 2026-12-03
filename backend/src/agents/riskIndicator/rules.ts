@@ -1,6 +1,7 @@
 import type { Finding, RiskIndicatorInput, RiskLevel, Severity } from '../../contracts/index.js';
 import { daysBetween } from '../../lib/dates.js';
 
+/** One contributing risk factor and its weight in the 0-100 score. */
 export interface RiskFactor {
   factor: string;
   weight: number;
@@ -20,9 +21,15 @@ export const RISK_WEIGHTS = {
   NEWLY_INCORPORATED: 10,
 } as const;
 
+/** Score at which the risk level becomes MEDIUM or HIGH. */
 export const RISK_THRESHOLDS = { MEDIUM: 25, HIGH: 50 } as const;
+/** Company ownership disclosed below this percentage counts as opaque ownership. */
 export const MIN_DISCLOSED_OWNERSHIP_PCT = 75;
 
+/**
+ * Weighted risk score from screening and profile indicators. A confirmed sanctions match is
+ * PROHIBITED regardless of score.
+ */
 export function scoreRisk(input: RiskIndicatorInput): { level: RiskLevel; score: number; factors: RiskFactor[] } {
   const { riskIndicators: r, employment, company, customerType, referenceDate } = input;
 
@@ -67,5 +74,6 @@ export function scoreRisk(input: RiskIndicatorInput): { level: RiskLevel; score:
 
 const severityFor = (weight: number): Severity => (weight >= 40 ? 'CRITICAL' : weight >= 25 ? 'HIGH' : weight >= 15 ? 'MEDIUM' : 'LOW');
 
+/** Turn risk factors into findings, with severity derived from each factor's weight. */
 export const riskFindings = (factors: RiskFactor[]): Finding[] =>
   factors.map((f) => ({ code: f.factor, severity: severityFor(f.weight), message: f.detail }));

@@ -7,6 +7,7 @@ import { CaseDetail } from './components/detail/CaseDetail';
 import { AppHeader } from './components/layout/AppHeader';
 import { useAsync } from './hooks/useAsync';
 
+/** Application shell: header, case list on the left, selected case on the right, and the New case dialog. */
 export function App() {
   const cases = useAsync(() => api.listCases(), []);
   const meta = useAsync(() => api.agentsMeta(), []);

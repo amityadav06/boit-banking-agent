@@ -12,13 +12,16 @@ import type {
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
+/** URL of a run's Server-Sent Events stream (opened with EventSource, not fetch). */
 export const streamUrl = (runId: string): string => `${BASE}/runs/${runId}/stream`;
 
+/** One field-level validation problem, with the dot path of the invalid field. */
 export interface ApiErrorDetail {
   path: string;
   message: string;
 }
 
+/** A non-2xx API response, carrying the server's error code and any field details. */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -50,6 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const post = <T>(path: string, data: unknown) => request<T>(path, { method: 'POST', body: JSON.stringify(data) });
 
+/** Typed client for every REST endpoint used by the UI. */
 export const api = {
   listCases: () => request<CaseSummary[]>('/cases'),
   getCase: (id: string) => request<OnboardingCase>(`/cases/${id}`),

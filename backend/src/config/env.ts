@@ -32,6 +32,7 @@ if (!parsed.success) {
   throw new Error(`Invalid environment configuration: ${parsed.error.message}`);
 }
 
+/** Validated configuration. Start-up fails if any variable is invalid. */
 export const env: Env = parsed.data;
 
 /** Resolve the SQLite path relative to the backend package, keeping ':memory:' intact. */

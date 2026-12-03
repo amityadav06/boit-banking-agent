@@ -1,5 +1,8 @@
+/** Loading, error and empty states shared across the UI. */
+
 import { ApiError } from '../../api/client';
 
+/** Loading indicator, announced politely to screen readers. */
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="spinner" role="status" aria-live="polite">
@@ -9,6 +12,7 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
   );
 }
 
+/** Error message plus, for API validation errors, the first few field problems. */
 export function ErrorNotice({ error }: { error: Error }) {
   const details = error instanceof ApiError ? error.details : [];
   return (
@@ -27,6 +31,7 @@ export function ErrorNotice({ error }: { error: Error }) {
   );
 }
 
+/** Placeholder shown when there is nothing to display yet. */
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="empty">

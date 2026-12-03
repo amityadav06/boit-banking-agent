@@ -20,8 +20,13 @@ const addYears = (d: Date, years: number) => {
   return c;
 };
 
+/** A random case reference such as CASE-4821. */
 export const newReference = (rnd: () => number = Math.random): string => `CASE-${2000 + Math.floor(rnd() * 7999)}`;
 
+/**
+ * A complete, valid individual applicant built only from obviously synthetic values.
+ * Pass a seeded `rnd` for reproducible output (used by tests).
+ */
 export function generateSyntheticCase(rnd: () => number = Math.random, today = new Date()): OnboardingCaseInput {
   const first = pick(FIRST, rnd);
   const last = pick(LAST, rnd);
@@ -86,6 +91,7 @@ export function generateSyntheticCase(rnd: () => number = Math.random, today = n
   };
 }
 
+/** A new verified proof-of-address entry used by "Add document"; the user changes the type as needed. */
 export const emptyDocument = (reference: string, index: number): SupportingDocument => ({
   id: `DOC-${reference.replace(/^CASE-/, '')}-${index}`,
   type: 'PROOF_OF_ADDRESS',
@@ -93,6 +99,7 @@ export const emptyDocument = (reference: string, index: number): SupportingDocum
   issuedDate: new Date().toISOString().slice(0, 10),
 });
 
+/** Starting company details when the customer type is switched to Company. */
 export const defaultCompany = (): NonNullable<OnboardingCaseInput['company']> => ({
   legalName: 'Example Trading Ltd',
   registrationNumber: `SYN-CO-${Math.floor(1000 + Math.random() * 8999)}`,

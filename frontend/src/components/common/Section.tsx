@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+/** Titled content block with optional header actions. */
 export function Section({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
   return (
     <section className="section">

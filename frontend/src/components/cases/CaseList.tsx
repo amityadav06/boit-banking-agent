@@ -12,6 +12,7 @@ interface Props {
   onReset: () => void;
 }
 
+/** Left-hand list of cases with status and latest AI recommendation, plus New case and Reset demo data. */
 export function CaseList({ cases, loading, selectedId, onSelect, onNewCase, onReset }: Props) {
   return (
     <aside className="sidebar" aria-label="Cases">

@@ -1,3 +1,8 @@
+/**
+ * Structured JSON logger (pino). Credentials are redacted; case payloads are never logged.
+ * Pretty-printed in development only.
+ */
+
 import { pino } from 'pino';
 import { env } from '../config/env.js';
 

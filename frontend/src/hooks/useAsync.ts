@@ -1,6 +1,7 @@
 import type { DependencyList } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+/** Result, error and loading flag of an async call, plus manual reload and local overwrite. */
 export interface AsyncState<T> {
   data: T | null;
   error: Error | null;

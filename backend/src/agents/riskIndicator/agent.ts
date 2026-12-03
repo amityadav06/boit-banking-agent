@@ -1,3 +1,8 @@
+/**
+ * Risk Indicator agent: scores financial-crime risk from screening results and profile indicators.
+ * The weighted scoring lives in `rules.ts`; the LLM only phrases the explanation.
+ */
+
 import type { RiskIndicatorInput, RiskIndicatorOutput } from '../../contracts/index.js';
 import { RiskIndicatorInputSchema, RiskIndicatorOutputSchema } from '../../contracts/index.js';
 import { explainSafely } from '../explain.js';
@@ -42,6 +47,7 @@ export class RiskIndicatorAgent implements Agent<'RISK_INDICATOR'> {
     return { agent: this.name, riskLevel: level, riskScore: score, factors, findings, explanation };
   }
 
+  /** Used when every attempt fails: assume HIGH risk so the case cannot be auto-approved. */
   fallback(reason: string): RiskIndicatorOutput {
     return {
       agent: this.name,

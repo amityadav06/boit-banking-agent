@@ -8,8 +8,10 @@ import type {
 } from '../contracts/index.js';
 import { decisionToAction } from '../contracts/index.js';
 
+/** Recorded on every run and on every automated action, so each decision can be traced to the policy that allowed it. */
 export const POLICY_VERSION = 'autonomy-policy/1.0.0';
 
+/** Everything the policy needs to judge whether a recommendation may execute without a human. */
 export interface PolicyInput {
   mode: AutonomyMode;
   recommendation: RecommendationOutput;
@@ -18,6 +20,7 @@ export interface PolicyInput {
   minConfidence: number;
 }
 
+/** Guardrail results plus, when automation is allowed, the action to execute. */
 export interface PolicyDecision extends PolicyEvaluation {
   /** Present only when autoExecute is true. */
   action: ActionType | null;

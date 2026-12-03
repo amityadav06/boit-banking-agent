@@ -6,12 +6,15 @@ import type {
 } from '../../contracts/index.js';
 import { daysBetween } from '../../lib/dates.js';
 
+/** A document requirement and the document types that can satisfy it. */
 export interface Requirement {
   requirement: string;
   acceptedTypes: DocumentType[];
 }
 
+/** Dated documents (proof of address, payslips, statements) must be at most this old. */
 export const MAX_DOCUMENT_AGE_DAYS = 90;
+/** Expected monthly turnover above this requires a document evidencing the source of funds. */
 export const SOURCE_OF_FUNDS_TURNOVER_THRESHOLD = 10_000;
 const DATED_DOCUMENTS: ReadonlySet<DocumentType> = new Set(['PROOF_OF_ADDRESS', 'PAYSLIP', 'BANK_STATEMENT']);
 const PHOTO_ID: DocumentType[] = ['PASSPORT', 'NATIONAL_ID', 'DRIVING_LICENCE'];
@@ -49,6 +52,10 @@ export function documentIssue(doc: SupportingDocument, referenceDate: string): s
   return null;
 }
 
+/**
+ * Pure rule evaluation: the required documents for this applicant, which are missing, and which
+ * provided documents cannot be relied on (unverified, expired or too old).
+ */
 export function assessDocuments(input: DocumentCompletenessInput) {
   const problemDocuments = input.documents
     .map((d) => ({ doc: d, issue: documentIssue(d, input.referenceDate) }))

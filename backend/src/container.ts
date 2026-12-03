@@ -22,6 +22,7 @@ export interface Container {
   allowAdmin: boolean;
 }
 
+/** The configuration the container needs (a subset of `Env`, so tests can pass only these). */
 export type ContainerEnv = Pick<
   Env,
   | 'NODE_ENV'
@@ -35,6 +36,10 @@ export type ContainerEnv = Pick<
   | 'AUTO_EXECUTE_MIN_CONFIDENCE'
 >;
 
+/**
+ * Composition root: wires repositories, agents, the LLM provider, the executor and the
+ * supervisor. Pass `overrides.llm` to substitute a provider in tests.
+ */
 export function createContainer(db: DB, env: ContainerEnv, overrides: { llm?: LLMProvider } = {}): Container {
   const events = new RunEventBus();
   const repos = createRepositories(db, events);

@@ -22,6 +22,7 @@ interface Props {
   showFindings?: boolean;
 }
 
+/** One agent's result: status badge (done / retried / fallback), goal, explanation and findings. */
 export function AgentCard({ result, goal, headline, children, showFindings = true }: Props) {
   const status = agentStatusView(result);
   const { findings, explanation } = result.output;

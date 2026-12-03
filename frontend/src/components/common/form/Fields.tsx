@@ -1,7 +1,15 @@
+/**
+ * Form field components bound to a `CaseForm` by dot path (e.g. `documents.0.type`).
+ * Each shows its label, hint or server validation error, and links the message to the control
+ * with aria-describedby.
+ */
+
 import type { ReactNode } from 'react';
 import { useId } from 'react';
 import type { CaseForm } from '../../../hooks/useCaseForm';
 import type { Option } from '../../../lib/caseOptions';
+import { DatePicker } from '../DatePicker';
+import { Select } from '../Select';
 
 interface BaseProps {
   form: CaseForm;
@@ -42,6 +50,7 @@ function FieldShell({ id, label, hint, error, required, className = '', children
 
 const describedBy = (id: string, show: boolean) => (show ? { 'aria-describedby': `${id}-msg` } : {});
 
+/** Single-line text input. */
 export function TextField({ form, path, label, hint, required, className, placeholder, type = 'text' }: BaseProps & { placeholder?: string; type?: 'text' | 'email' | 'tel' }) {
   const id = useId();
   const error = form.errors[path];
@@ -62,25 +71,25 @@ export function TextField({ form, path, label, hint, required, className, placeh
   );
 }
 
+/** ISO date chosen with the themed DatePicker. */
 export function DateField({ form, path, label, hint, required, className }: BaseProps) {
   const id = useId();
   const error = form.errors[path];
   const value = form.get(path);
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} required={required} className={className}>
-      <input
+      <DatePicker
         id={id}
-        type="date"
         value={typeof value === 'string' ? value : ''}
-        required={required}
-        aria-invalid={Boolean(error)}
-        {...describedBy(id, Boolean(error || hint))}
-        onChange={(e) => form.set(path, e.target.value)}
+        invalid={Boolean(error)}
+        ariaDescribedBy={error || hint ? `${id}-msg` : undefined}
+        onChange={(iso) => form.set(path, iso)}
       />
     </FieldShell>
   );
 }
 
+/** Numeric input with an optional unit suffix (e.g. GBP, %). An empty field is stored as 0. */
 export function NumberField({ form, path, label, hint, required, className, min = 0, step = 1, suffix }: BaseProps & { min?: number; step?: number; suffix?: string }) {
   const id = useId();
   const error = form.errors[path];
@@ -106,6 +115,7 @@ export function NumberField({ form, path, label, hint, required, className, min 
   );
 }
 
+/** Choice from a fixed option list, using the themed Select. */
 export function SelectField<V extends string>({ form, path, label, hint, required, className, options, onSelect }: BaseProps & {
   options: Option<V>[];
   /** Optional side effect after the value is set (e.g. adapt dependent fields). */
@@ -116,27 +126,22 @@ export function SelectField<V extends string>({ form, path, label, hint, require
   const value = form.get(path);
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} required={required} className={className}>
-      <select
+      <Select<V>
         id={id}
-        value={typeof value === 'string' ? value : ''}
-        aria-invalid={Boolean(error)}
-        {...describedBy(id, Boolean(error || hint))}
-        onChange={(e) => {
-          const v = e.target.value as V;
+        value={typeof value === 'string' ? (value as V) : ''}
+        options={options}
+        invalid={Boolean(error)}
+        ariaDescribedBy={error || hint ? `${id}-msg` : undefined}
+        onChange={(v) => {
           form.set(path, v);
           onSelect?.(v);
         }}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      />
     </FieldShell>
   );
 }
 
+/** On/off switch for boolean flags. */
 export function ToggleField({ form, path, label, hint, className }: Omit<BaseProps, 'required'>) {
   const id = useId();
   const checked = form.get(path) === true;
@@ -156,6 +161,7 @@ export function ToggleField({ form, path, label, hint, className }: Omit<BasePro
   );
 }
 
+/** Fieldset with a title, optional description and a responsive grid of fields. */
 export function FormSection({ title, description, children, actions }: { title: string; description?: string; children: ReactNode; actions?: ReactNode }) {
   return (
     <fieldset className="fsec">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { streamUrl } from '../api/client';
 import type { TraceEvent } from '../types';
 
+/** Events received so far and whether the stream is currently connected. */
 export interface RunStreamState {
   events: TraceEvent[];
   connected: boolean;

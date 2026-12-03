@@ -2,6 +2,7 @@ import type { CaseForm } from '../../../hooks/useCaseForm';
 import { EMPLOYMENT_STATUSES } from '../../../lib/caseOptions';
 import { DateField, FormSection, NumberField, SelectField, TextField, ToggleField } from '../../common/form/Fields';
 
+/** Employment and income. The employer field appears only for employed applicants. */
 export function EmploymentSection({ form }: { form: CaseForm }) {
   const status = form.get('employment.status');
   const employed = status === 'EMPLOYED';

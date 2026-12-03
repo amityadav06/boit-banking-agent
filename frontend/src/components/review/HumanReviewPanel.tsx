@@ -10,6 +10,10 @@ interface Props {
 
 const OVERRIDE_MIN = 10;
 
+/**
+ * Reviewer decision form for runs awaiting a human. A justification is required when the
+ * reviewer overrides the AI or decides a referred case (the server enforces the same rule).
+ */
 export function HumanReviewPanel({ detail, busy, onSubmit }: Props) {
   const rec = detail.run.recommendation;
   const policyReasons = detail.run.policy?.reasons ?? [];

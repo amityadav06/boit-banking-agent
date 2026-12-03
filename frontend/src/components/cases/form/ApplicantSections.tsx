@@ -1,8 +1,11 @@
+/** Form sections for the applicant: case details, customer profile, identity and address. */
+
 import type { CaseForm } from '../../../hooks/useCaseForm';
 import { CUSTOMER_TYPES, ID_TYPES, PRODUCTS } from '../../../lib/caseOptions';
 import { defaultCompany } from '../../../lib/syntheticCase';
 import { DateField, FormSection, NumberField, SelectField, TextField } from '../../common/form/Fields';
 
+/** Case reference and submission date (document freshness is judged against this date). */
 export function CaseDetailsSection({ form }: { form: CaseForm }) {
   return (
     <FormSection title="Case" description="Reference and the date the application was submitted (documents are judged against this date).">
@@ -12,6 +15,7 @@ export function CaseDetailsSection({ form }: { form: CaseForm }) {
   );
 }
 
+/** Customer profile. Choosing Company adds a company block and switches the product to a business account. */
 export function CustomerSection({ form }: { form: CaseForm }) {
   return (
     <FormSection title="Customer profile">
@@ -43,6 +47,7 @@ export function CustomerSection({ form }: { form: CaseForm }) {
   );
 }
 
+/** The identity the applicant declares; the Identity agent checks it against the documents. */
 export function IdentitySection({ form }: { form: CaseForm }) {
   return (
     <FormSection title="Identity details" description="The identity the applicant declares. The Identity agent checks it against the documents.">
@@ -54,6 +59,7 @@ export function IdentitySection({ form }: { form: CaseForm }) {
   );
 }
 
+/** Residential address; the postcode is matched against the proof of address. */
 export function AddressSection({ form }: { form: CaseForm }) {
   return (
     <FormSection title="Address">

@@ -3,6 +3,7 @@ import { useCaseReview } from '../../hooks/useCaseReview';
 import type { AgentDescriptor, AutonomyMode } from '../../types';
 import { CASE_STATUS_LABEL, RUN_STATUS_LABEL, caseStatusTone, formatDateTime } from '../../lib/format';
 import { Badge } from '../common/Badge';
+import { Select } from '../common/Select';
 import { EmptyState, ErrorNotice, Spinner } from '../common/Feedback';
 import { TabPanel, Tabs } from '../common/Tabs';
 import { AgentFindings } from '../findings/AgentFindings';
@@ -16,6 +17,10 @@ import { RunControls } from './RunControls';
 
 type TabKey = 'findings' | 'trace' | 'case' | 'audit';
 
+/**
+ * Right-hand view of one case: outcome banner (mode and recommendation always on top), run
+ * controls, live agent pipeline, review panel, and tabs for findings, trace, case data and audit.
+ */
 export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agents: AgentDescriptor[]; onChanged: () => void }) {
   const r = useCaseReview(caseId, onChanged);
   const [mode, setMode] = useState<AutonomyMode>('HUMAN_APPROVAL_REQUIRED');
@@ -50,16 +55,21 @@ export function CaseDetail({ caseId, agents, onChanged }: { caseId: string; agen
           </p>
         </div>
         {runs.length > 0 && (
-          <label className="field field--inline">
-            <span className="label">Run</span>
-            <select value={r.selectedRunId ?? ''} onChange={(e) => r.setSelectedRunId(e.target.value)}>
-              {runs.map((run, i) => (
-                <option key={run.id} value={run.id}>
-                  #{runs.length - i} · {formatDateTime(run.startedAt)} · {RUN_STATUS_LABEL[run.status]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="field field--inline">
+            <span className="label" aria-hidden>
+              Run
+            </span>
+            <Select
+              size="sm"
+              ariaLabel="Run"
+              value={r.selectedRunId ?? ''}
+              onChange={r.setSelectedRunId}
+              options={runs.map((run, i) => ({
+                value: run.id,
+                label: `#${runs.length - i} · ${formatDateTime(run.startedAt)} · ${RUN_STATUS_LABEL[run.status]}`,
+              }))}
+            />
+          </div>
         )}
       </header>
 

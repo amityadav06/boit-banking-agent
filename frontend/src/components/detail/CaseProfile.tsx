@@ -14,6 +14,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 const yesNo = (b: boolean) => (b ? <Badge tone="warning">Yes</Badge> : 'No');
 
+/** Read-only view of the case data the agents receive. */
 export function CaseProfile({ kase }: { kase: OnboardingCase }) {
   const { customer, identity, address, employment, company, riskIndicators: r, documents } = kase;
   return (

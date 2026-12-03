@@ -3,6 +3,7 @@ import type { ApiErrorDetail } from '../api/client';
 import { getIn, setIn } from '../lib/paths';
 import type { OnboardingCaseInput } from '../types';
 
+/** Draft state and field accessors shared by every form section. */
 export interface CaseForm {
   draft: OnboardingCaseInput;
   get: (path: string) => unknown;

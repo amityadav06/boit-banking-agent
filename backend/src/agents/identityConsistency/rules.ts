@@ -2,6 +2,7 @@ import type { Finding, IdentityCheck, IdentityConsistencyInput } from '../../con
 import { ageOn } from '../../lib/dates.js';
 import { levenshtein, normaliseName, normalisePostcode } from '../../lib/text.js';
 
+/** Applicants must be at least this old on the submission date. */
 export const MINIMUM_AGE = 18;
 /** Names within this edit distance are treated as a minor (likely typographical) discrepancy. */
 export const MINOR_NAME_DISTANCE = 2;
@@ -87,6 +88,10 @@ export function runIdentityChecks(input: IdentityConsistencyInput): IdentityChec
   return checks;
 }
 
+/**
+ * Overall status from the individual checks: any failed critical check means INCONSISTENT,
+ * only non-critical failures mean MINOR_DISCREPANCIES.
+ */
 export function summariseIdentity(checks: IdentityCheck[]) {
   const failed = checks.filter((c) => !c.passed);
   const status = failed.some((c) => c.critical)

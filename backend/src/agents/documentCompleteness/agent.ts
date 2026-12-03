@@ -1,3 +1,8 @@
+/**
+ * Document Completeness agent: works out which documents this applicant needs and whether each
+ * requirement is met. The decision comes from `rules.ts`; the LLM only phrases the explanation.
+ */
+
 import type { DocumentCompletenessInput, DocumentCompletenessOutput } from '../../contracts/index.js';
 import { DocumentCompletenessInputSchema, DocumentCompletenessOutputSchema } from '../../contracts/index.js';
 import { humanizeCode, plural, round2 } from '../../lib/text.js';
@@ -40,6 +45,7 @@ export class DocumentCompletenessAgent implements Agent<'DOCUMENT_COMPLETENESS'>
     return { agent: this.name, ...result, completenessScore: round2(result.completenessScore), explanation };
   }
 
+  /** Used when every attempt fails: assume incomplete so the case is referred, never passed. */
   fallback(reason: string): DocumentCompletenessOutput {
     return {
       agent: this.name,

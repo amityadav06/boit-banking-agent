@@ -1,5 +1,6 @@
 import type { AgentsMeta } from '../../types';
 
+/** Top bar: product name, the synthetic-data notice, LLM provider and autonomy policy version. */
 export function AppHeader({ meta }: { meta: AgentsMeta | null }) {
   return (
     <header className="app-header">

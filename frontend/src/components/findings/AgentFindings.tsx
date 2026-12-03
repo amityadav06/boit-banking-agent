@@ -27,6 +27,7 @@ function PendingAgentCard({ name, goal, progress }: { name: AgentName; goal: str
   );
 }
 
+/** Findings tab: one card per agent, filled in progressively as each agent finishes. */
 export function AgentFindings({ detail, agents, progress, live }: { detail: RunDetail; agents: AgentDescriptor[]; progress: RunProgress; live: boolean }) {
   const goal = (name: AgentDescriptor['name']) => agents.find((a) => a.name === name)?.goal;
   const { DOCUMENT_COMPLETENESS: docs, IDENTITY_CONSISTENCY: id, RISK_INDICATOR: risk, RECOMMENDATION: rec } = detail.agentResults;

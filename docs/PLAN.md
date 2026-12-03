@@ -106,3 +106,6 @@ onboarding application.
 15. [x] "Start from a sample" and "Upload JSON" both load into the form for review before creation
 16. [x] Server (zod) validation errors are mapped onto the matching form fields
 17. [x] Tests: generated cases satisfy the API contract; dot-path, copy and import helpers
+18. [x] Themed `Select` and `DatePicker` (no UI library) replace every native dropdown and date
+    input; keyboard and screen-reader support follows the WAI-ARIA combobox and grid patterns
+19. [x] Comment pass: every source file has a header or documented exports explaining intent

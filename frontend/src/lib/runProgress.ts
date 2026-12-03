@@ -1,13 +1,19 @@
+/** Projects a run's trace events into the state of each node of the agent workflow board. */
+
 import type { AgentName, RunStatus, TraceEvent } from '../types';
 
+/** Display order of the agents on the board. */
 export const AGENT_ORDER: AgentName[] = ['DOCUMENT_COMPLETENESS', 'IDENTITY_CONSISTENCY', 'RISK_INDICATOR', 'RECOMMENDATION'];
+/** The three agents that run in parallel before the Recommendation agent. */
 export const SPECIALISTS: AgentName[] = ['DOCUMENT_COMPLETENESS', 'IDENTITY_CONSISTENCY', 'RISK_INDICATOR'];
 
 /** Mirrors the backend's ACTIVE_RUN_STATES (kept local so no runtime code crosses the boundary). */
 export const isRunActive = (s: RunStatus): boolean => s === 'PENDING' || s === 'ANALYSING' || s === 'RECOMMENDING';
 
+/** Visual state of a workflow node. `retried` = succeeded after a retry (amber); `failed` = fell back (red). */
 export type NodeState = 'idle' | 'queued' | 'running' | 'retrying' | 'done' | 'retried' | 'failed';
 
+/** Live state of one agent on the board. */
 export interface AgentLiveState {
   agent: AgentName;
   state: NodeState;
@@ -18,11 +24,13 @@ export interface AgentLiveState {
   insight: string | null;
 }
 
+/** State of a non-agent stage (policy check, action or human review). */
 export interface StageState {
   state: NodeState;
   detail: string | null;
 }
 
+/** Everything the workflow board and banner need, derived from the trace. */
 export interface RunProgress {
   agents: Record<AgentName, AgentLiveState>;
   supervisor: StageState;

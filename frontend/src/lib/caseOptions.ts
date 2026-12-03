@@ -1,8 +1,11 @@
+/** Option lists for the case form. Each list is checked against its enum in the contracts. */
+
 import type { DocumentType, OnboardingCaseInput } from '../types';
 
 type Customer = OnboardingCaseInput['customer'];
 type Risk = OnboardingCaseInput['riskIndicators'];
 
+/** A value and its display label. */
 export interface Option<V extends string> {
   value: V;
   label: string;

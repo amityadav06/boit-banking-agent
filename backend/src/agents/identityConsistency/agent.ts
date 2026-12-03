@@ -1,3 +1,8 @@
+/**
+ * Identity Consistency agent: compares the declared identity with the identity evidence.
+ * The checks live in `rules.ts`; the LLM only phrases the explanation.
+ */
+
 import type { IdentityConsistencyInput, IdentityConsistencyOutput } from '../../contracts/index.js';
 import { IdentityConsistencyInputSchema, IdentityConsistencyOutputSchema } from '../../contracts/index.js';
 import { round2 } from '../../lib/text.js';
@@ -38,6 +43,7 @@ export class IdentityConsistencyAgent implements Agent<'IDENTITY_CONSISTENCY'> {
     return { agent: this.name, status, checks, matchScore: round2(matchScore), findings, explanation };
   }
 
+  /** Used when every attempt fails: assume inconsistent so a person verifies the identity. */
   fallback(reason: string): IdentityConsistencyOutput {
     return {
       agent: this.name,

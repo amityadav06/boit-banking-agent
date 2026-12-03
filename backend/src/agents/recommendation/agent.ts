@@ -1,3 +1,9 @@
+/**
+ * Recommendation agent: combines the three specialist outputs into APPROVE / REJECT / REFER.
+ * The decision table lives in `rules.ts`; the LLM only phrases the explanation. It recommends,
+ * it never acts: execution is decided by the autonomy policy and done by the ActionExecutor.
+ */
+
 import type { RecommendationInput, RecommendationOutput } from '../../contracts/index.js';
 import { RecommendationInputSchema, RecommendationOutputSchema } from '../../contracts/index.js';
 import { explainSafely } from '../explain.js';
@@ -44,6 +50,7 @@ export class RecommendationAgent implements Agent<'RECOMMENDATION'> {
     return { agent: this.name, ...result, explanation };
   }
 
+  /** Used when every attempt fails: REFER, so a person decides. */
   fallback(reason: string): RecommendationOutput {
     return {
       agent: this.name,

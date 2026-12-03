@@ -2,6 +2,7 @@ import type { CaseForm } from '../../../hooks/useCaseForm';
 import { COUNTRY_RISK, SANCTIONS_RESULTS } from '../../../lib/caseOptions';
 import { FormSection, NumberField, SelectField, ToggleField } from '../../common/form/Fields';
 
+/** Upstream screening results and risk flags that the Risk Indicator agent scores. */
 export function RiskSection({ form }: { form: CaseForm }) {
   return (
     <FormSection title="Risk indicators" description="Screening results as received from upstream systems. A confirmed sanctions match is a hard stop.">
