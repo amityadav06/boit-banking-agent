@@ -1,0 +1,29 @@
+{
+  "reference": "CASE-1001",
+  "synthetic": true,
+  "submittedDate": "2026-11-20",
+  "customer": {
+    "customerType": "INDIVIDUAL",
+    "fullName": "Avery Testwood",
+    "dateOfBirth": "1988-04-12",
+    "nationality": "GB",
+    "email": "avery.testwood@example.test",
+    "phone": "+44 7700 900101",
+    "productRequested": "CURRENT_ACCOUNT"
+  },
+  "identity": { "idType": "PASSPORT", "idNumber": "SYN-P-100101", "issuingCountry": "GB", "expiryDate": "2031-04-11" },
+  "address": { "line1": "1 Sample Street", "city": "Fictionton", "postcode": "ZZ1 1AA", "country": "GB", "yearsAtAddress": 4 },
+  "employment": {
+    "status": "EMPLOYED",
+    "employerName": "Placeholder Logistics Ltd",
+    "occupation": "Operations Analyst",
+    "annualIncome": 48000,
+    "sourceOfFunds": "Salary"
+  },
+  "documents": [
+    { "id": "DOC-1001-1", "type": "PASSPORT", "status": "VERIFIED", "issuedDate": "2021-04-12", "expiryDate": "2031-04-11", "nameOnDocument": "Avery Testwood", "dateOfBirthOnDocument": "1988-04-12", "documentNumber": "SYN-P-100101" },
+    { "id": "DOC-1001-2", "type": "PROOF_OF_ADDRESS", "status": "VERIFIED", "issuedDate": "2026-10-02", "nameOnDocument": "Avery Testwood", "postcodeOnDocument": "ZZ1 1AA" },
+    { "id": "DOC-1001-3", "type": "PAYSLIP", "status": "VERIFIED", "issuedDate": "2026-10-31", "nameOnDocument": "Avery Testwood" }
+  ],
+  "riskIndicators": { "pepStatus": false, "sanctionsScreening": "CLEAR", "adverseMedia": false, "countryRisk": "LOW", "expectedMonthlyTurnover": 3200, "cashIntensive": false }
+}

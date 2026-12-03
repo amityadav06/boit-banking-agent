@@ -1,0 +1,24 @@
+{
+  "reference": "CASE-1004",
+  "synthetic": true,
+  "submittedDate": "2026-11-26",
+  "customer": {
+    "customerType": "INDIVIDUAL",
+    "fullName": "Casey Synthetica",
+    "dateOfBirth": "1970-06-01",
+    "nationality": "XX",
+    "email": "casey.synthetica@example.test",
+    "phone": "+44 7700 900404",
+    "productRequested": "CURRENT_ACCOUNT"
+  },
+  "identity": { "idType": "PASSPORT", "idNumber": "SYN-P-400404", "issuingCountry": "XX", "expiryDate": "2030-05-31" },
+  "address": { "line1": "4 Test Avenue", "city": "Fictionton", "postcode": "ZZ4 4DD", "country": "GB", "yearsAtAddress": 2 },
+  "employment": { "status": "SELF_EMPLOYED", "occupation": "Import / Export Trader", "annualIncome": 120000, "sourceOfFunds": "Trading income" },
+  "documents": [
+    { "id": "DOC-1004-1", "type": "PASSPORT", "status": "VERIFIED", "issuedDate": "2020-06-01", "expiryDate": "2030-05-31", "nameOnDocument": "Casey Synthetica", "dateOfBirthOnDocument": "1970-06-01", "documentNumber": "SYN-P-400404" },
+    { "id": "DOC-1004-2", "type": "PROOF_OF_ADDRESS", "status": "VERIFIED", "issuedDate": "2026-10-15", "nameOnDocument": "Casey Synthetica", "postcodeOnDocument": "ZZ4 4DD" },
+    { "id": "DOC-1004-3", "type": "BANK_STATEMENT", "status": "VERIFIED", "issuedDate": "2026-10-31", "nameOnDocument": "Casey Synthetica" },
+    { "id": "DOC-1004-4", "type": "SOURCE_OF_FUNDS", "status": "VERIFIED", "issuedDate": "2026-11-01", "nameOnDocument": "Casey Synthetica" }
+  ],
+  "riskIndicators": { "pepStatus": false, "sanctionsScreening": "CONFIRMED_MATCH", "adverseMedia": true, "countryRisk": "HIGH", "expectedMonthlyTurnover": 45000, "cashIntensive": true }
+}

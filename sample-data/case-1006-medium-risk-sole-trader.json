@@ -1,0 +1,23 @@
+{
+  "reference": "CASE-1006",
+  "synthetic": true,
+  "submittedDate": "2026-11-28",
+  "customer": {
+    "customerType": "SOLE_TRADER",
+    "fullName": "Sam Prototype",
+    "dateOfBirth": "1990-07-21",
+    "nationality": "GB",
+    "email": "sam.prototype@example.test",
+    "phone": "+44 7700 900606",
+    "productRequested": "BUSINESS_ACCOUNT"
+  },
+  "identity": { "idType": "NATIONAL_ID", "idNumber": "SYN-ID-600606", "issuingCountry": "GB", "expiryDate": "2030-07-20" },
+  "address": { "line1": "6 Mock Mews", "city": "Fictionton", "postcode": "ZZ6 6FF", "country": "GB", "yearsAtAddress": 5 },
+  "employment": { "status": "SELF_EMPLOYED", "occupation": "Mobile Food Vendor", "annualIncome": 38000, "sourceOfFunds": "Card and cash takings" },
+  "documents": [
+    { "id": "DOC-1006-1", "type": "NATIONAL_ID", "status": "VERIFIED", "issuedDate": "2020-07-21", "expiryDate": "2030-07-20", "nameOnDocument": "Sam Prototype", "dateOfBirthOnDocument": "1990-07-21", "documentNumber": "SYN-ID-600606" },
+    { "id": "DOC-1006-2", "type": "PROOF_OF_ADDRESS", "status": "VERIFIED", "issuedDate": "2026-10-20", "nameOnDocument": "Sam Prototype", "postcodeOnDocument": "ZZ6 6FF" },
+    { "id": "DOC-1006-3", "type": "BANK_STATEMENT", "status": "VERIFIED", "issuedDate": "2026-10-31", "nameOnDocument": "Sam Prototype" }
+  ],
+  "riskIndicators": { "pepStatus": false, "sanctionsScreening": "CLEAR", "adverseMedia": false, "countryRisk": "MEDIUM", "expectedMonthlyTurnover": 3500, "cashIntensive": true }
+}

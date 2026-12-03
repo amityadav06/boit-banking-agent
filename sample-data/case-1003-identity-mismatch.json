@@ -1,0 +1,23 @@
+{
+  "reference": "CASE-1003",
+  "synthetic": true,
+  "submittedDate": "2026-11-25",
+  "customer": {
+    "customerType": "INDIVIDUAL",
+    "fullName": "Morgan Fakehurst",
+    "dateOfBirth": "1979-02-14",
+    "nationality": "IE",
+    "email": "morgan.fakehurst@example.test",
+    "phone": "+353 85 000 0303",
+    "productRequested": "SAVINGS_ACCOUNT"
+  },
+  "identity": { "idType": "PASSPORT", "idNumber": "SYN-P-300303", "issuingCountry": "IE", "expiryDate": "2027-01-10" },
+  "address": { "line1": "3 Nowhere Lane", "city": "Placeholder City", "postcode": "ZZ3 3CC", "country": "GB", "yearsAtAddress": 7 },
+  "employment": { "status": "SELF_EMPLOYED", "occupation": "Freelance Designer", "annualIncome": 56000, "sourceOfFunds": "Business income" },
+  "documents": [
+    { "id": "DOC-1003-1", "type": "PASSPORT", "status": "VERIFIED", "issuedDate": "2017-01-11", "expiryDate": "2027-01-10", "nameOnDocument": "Morgan Fakehirst", "dateOfBirthOnDocument": "1979-12-14", "documentNumber": "SYN-P-300330" },
+    { "id": "DOC-1003-2", "type": "PROOF_OF_ADDRESS", "status": "VERIFIED", "issuedDate": "2026-11-01", "nameOnDocument": "Morgan Fakehurst", "postcodeOnDocument": "ZZ9 9XX" },
+    { "id": "DOC-1003-3", "type": "BANK_STATEMENT", "status": "VERIFIED", "issuedDate": "2026-10-31", "nameOnDocument": "Morgan Fakehurst" }
+  ],
+  "riskIndicators": { "pepStatus": false, "sanctionsScreening": "CLEAR", "adverseMedia": false, "countryRisk": "LOW", "expectedMonthlyTurnover": 4000, "cashIntensive": false }
+}

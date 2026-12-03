@@ -1,0 +1,36 @@
+{
+  "reference": "CASE-1005",
+  "synthetic": true,
+  "submittedDate": "2026-11-27",
+  "customer": {
+    "customerType": "COMPANY",
+    "fullName": "Riley Examplestone",
+    "dateOfBirth": "1982-11-03",
+    "nationality": "GB",
+    "email": "riley@dummy-holdings.example.test",
+    "phone": "+44 20 7946 0505",
+    "productRequested": "BUSINESS_ACCOUNT"
+  },
+  "identity": { "idType": "PASSPORT", "idNumber": "SYN-P-500505", "issuingCountry": "GB", "expiryDate": "2032-11-02" },
+  "address": { "line1": "5 Specimen Square", "city": "Demoville", "postcode": "ZZ5 5EE", "country": "GB", "yearsAtAddress": 3 },
+  "employment": { "status": "EMPLOYED", "employerName": "Dummy Holdings Ltd", "occupation": "Director", "annualIncome": 95000, "sourceOfFunds": "Company revenue" },
+  "company": {
+    "legalName": "Dummy Holdings Ltd",
+    "registrationNumber": "SYN-CO-0505",
+    "incorporationCountry": "GB",
+    "incorporationDate": "2026-05-15",
+    "industry": "Commodity brokerage",
+    "beneficialOwners": [
+      { "name": "Riley Examplestone", "ownershipPct": 40, "isPep": false },
+      { "name": "Taylor Placeholder", "ownershipPct": 25, "isPep": true }
+    ]
+  },
+  "documents": [
+    { "id": "DOC-1005-1", "type": "PASSPORT", "status": "VERIFIED", "issuedDate": "2022-11-03", "expiryDate": "2032-11-02", "nameOnDocument": "Riley Examplestone", "dateOfBirthOnDocument": "1982-11-03", "documentNumber": "SYN-P-500505" },
+    { "id": "DOC-1005-2", "type": "PROOF_OF_ADDRESS", "status": "VERIFIED", "issuedDate": "2026-11-05", "nameOnDocument": "Riley Examplestone", "postcodeOnDocument": "ZZ5 5EE" },
+    { "id": "DOC-1005-3", "type": "CERTIFICATE_OF_INCORPORATION", "status": "VERIFIED", "issuedDate": "2026-05-15" },
+    { "id": "DOC-1005-4", "type": "BANK_STATEMENT", "status": "VERIFIED", "issuedDate": "2026-10-31", "nameOnDocument": "Dummy Holdings Ltd" },
+    { "id": "DOC-1005-5", "type": "SOURCE_OF_FUNDS", "status": "VERIFIED", "issuedDate": "2026-11-10" }
+  ],
+  "riskIndicators": { "pepStatus": true, "sanctionsScreening": "CLEAR", "adverseMedia": false, "countryRisk": "MEDIUM", "expectedMonthlyTurnover": 60000, "cashIntensive": false }
+}

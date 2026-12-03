@@ -1,0 +1,22 @@
+{
+  "reference": "CASE-1002",
+  "synthetic": true,
+  "submittedDate": "2026-11-22",
+  "customer": {
+    "customerType": "INDIVIDUAL",
+    "fullName": "Jordan Mockley",
+    "dateOfBirth": "1995-09-30",
+    "nationality": "GB",
+    "email": "jordan.mockley@example.test",
+    "phone": "+44 7700 900202",
+    "productRequested": "CURRENT_ACCOUNT"
+  },
+  "identity": { "idType": "DRIVING_LICENCE", "idNumber": "SYN-DL-200202", "issuingCountry": "GB", "expiryDate": "2029-09-29" },
+  "address": { "line1": "22 Imaginary Road", "city": "Demoville", "postcode": "ZZ2 2BB", "country": "GB", "yearsAtAddress": 1 },
+  "employment": { "status": "EMPLOYED", "employerName": "Example Retail Group", "occupation": "Store Supervisor", "annualIncome": 31000, "sourceOfFunds": "Salary" },
+  "documents": [
+    { "id": "DOC-1002-1", "type": "DRIVING_LICENCE", "status": "VERIFIED", "issuedDate": "2019-09-30", "expiryDate": "2029-09-29", "nameOnDocument": "Jordan Mockley", "dateOfBirthOnDocument": "1995-09-30", "documentNumber": "SYN-DL-200202" },
+    { "id": "DOC-1002-2", "type": "PAYSLIP", "status": "PENDING", "issuedDate": "2026-03-31", "nameOnDocument": "Jordan Mockley" }
+  ],
+  "riskIndicators": { "pepStatus": false, "sanctionsScreening": "CLEAR", "adverseMedia": false, "countryRisk": "LOW", "expectedMonthlyTurnover": 2100, "cashIntensive": false }
+}
