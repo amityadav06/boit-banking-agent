@@ -117,3 +117,10 @@ onboarding application.
     stacking agent cards with animated read-outs, workflow pipeline, live trace replay,
     rules-vs-LLM explanation, interactive autonomy modes, safeguards grid, product screenshot
 22. [x] Content mirrors the real rules and sample case CASE-1006; reduced-motion and mobile layouts
+
+## 7. Iteration 5 — deployment
+
+23. [x] Single-service production mode: Express serves `frontend/dist` with SPA fallback and
+    immutable asset caching; `npm start` at the repo root
+24. [x] `ALLOW_DEMO_RESET` so a public demo can restore its synthetic sample cases
+25. [x] Render Blueprint (`render.yaml`), verified with a clean `npm ci` build and a production run

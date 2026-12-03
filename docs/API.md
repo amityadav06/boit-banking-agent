@@ -16,7 +16,7 @@ Base URL: `http://localhost:4000/api`. JSON in and out. Errors always use the sh
 | GET | `/runs/:id` | `RunDetail`: run, agent results, audit, trace, actions, reviews | 200 |
 | GET | `/runs/:id/stream` | Live trace as Server-Sent Events (see below) | 200 |
 | POST | `/runs/:id/review` | Human decision: `{ reviewer, decision: APPROVE\|REJECT, comment }` | 200 |
-| POST | `/admin/reset` | Re-seed the synthetic data (disabled when `NODE_ENV=production`) | 200 |
+| POST | `/admin/reset` | Re-seed the synthetic data (off in production unless `ALLOW_DEMO_RESET=true`) | 200 |
 
 Common error statuses: `400` validation failed, `404` not found, `409` conflict (a run is already
 executing, or the case is already decided).

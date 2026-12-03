@@ -34,6 +34,7 @@ export type ContainerEnv = Pick<
   | 'AGENT_TIMEOUT_MS'
   | 'AGENT_RETRY_BASE_DELAY_MS'
   | 'AUTO_EXECUTE_MIN_CONFIDENCE'
+  | 'ALLOW_DEMO_RESET'
 >;
 
 /**
@@ -60,5 +61,5 @@ export function createContainer(db: DB, env: ContainerEnv, overrides: { llm?: LL
       autoExecuteMinConfidence: env.AUTO_EXECUTE_MIN_CONFIDENCE,
     },
   });
-  return { db, repos, agents, llm, executor, supervisor, events, allowAdmin: env.NODE_ENV !== 'production' };
+  return { db, repos, agents, llm, executor, supervisor, events, allowAdmin: env.ALLOW_DEMO_RESET ?? env.NODE_ENV !== 'production' };
 }

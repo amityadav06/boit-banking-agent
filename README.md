@@ -41,6 +41,7 @@ To restore them later, use **Reset demo data** in the UI or run `npm run db:seed
 | `npm test` | All tests (backend and frontend) |
 | `npm run typecheck` | Strict `tsc` for both workspaces |
 | `npm run build` | Production build |
+| `npm start` | Run the production build (API + frontend on one port) |
 
 **Try it:**
 1. **CASE-1001**, *exception only* mode → **Run agent review**. The three specialists work in parallel, then the case is auto-approved by the policy.
@@ -49,6 +50,22 @@ To restore them later, use **Reset demo data** in the UI or run `npm run db:seed
 
 To use a real LLM, set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`. The LLM only writes
 explanations, so decisions are identical with any provider.
+
+## Deploy (Render, one service)
+
+The API serves the built React app in production, so the whole app deploys as **one web
+service** with one URL and no CORS setup. [`render.yaml`](render.yaml) is a Render Blueprint.
+
+1. In the Render dashboard choose **New → Blueprint** and select this repository (or open
+   `https://dashboard.render.com/blueprint/new?repo=https://github.com/amityadav06/boit-banking-agent`).
+2. Click **Apply**. Render runs `npm ci --include=dev && npm run build`, then `npm start`, and
+   checks `/api/health`.
+3. Open the service URL: the landing page is at `/` and the reviewer at `/app`.
+
+On the free plan the service sleeps after 15 idle minutes (the first request then takes about
+30 s) and has no persistent disk, so the database is re-seeded with the six synthetic cases on
+each restart. Add a Render disk and point `DATABASE_PATH` at it to keep data. To use a real
+LLM, add `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in the service's environment settings.
 
 ---
 
@@ -115,12 +132,12 @@ human reviews are all stored and shown in the UI.
 - **Live UI:** agent workflow board, streaming execution trace, findings that fill in progressively, audit log
 - Retries, timeouts, contract validation, fallbacks, failure simulation, restart recovery
 - Two autonomy modes, a versioned policy, human review with justification rules, idempotent actions
-- 66 automated tests (42 backend, 24 frontend), strict TypeScript with no `any`
+- 69 automated tests (45 backend, 24 frontend), strict TypeScript with no `any`
 
 ## Known limitations
 - No authentication. The reviewer name is free text.
 - Runs execute in-process. They are failed (not resumed) after a restart, and the event bus is single-instance.
-- SQLite with a single API instance.
+- SQLite with a single API instance. On Render's free plan the data resets on restart (no persistent disk).
 - Rules, thresholds and the document checklist are illustrative, not regulatory guidance.
 - Frontend tests cover the progress logic, the rich-text renderer, the case-draft helpers, the calendar maths and routing; there are no component or end-to-end tests.
 

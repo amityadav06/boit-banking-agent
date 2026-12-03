@@ -1,0 +1,31 @@
+# Render Blueprint: one web service runs the API and serves the built React app.
+# Deploy: Render dashboard → New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: onboarding-case-reviewer
+    runtime: node
+    plan: free
+    # Dev dependencies (TypeScript, Vite) are needed to build, even with NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # The free plan has no persistent disk: the SQLite file is recreated and re-seeded with
+      # the six synthetic cases whenever the service restarts or wakes from sleep.
+      - key: DATABASE_PATH
+        value: ./data/onboarding.db
+      # Let visitors restore the sample cases (re-seeds synthetic data only).
+      - key: ALLOW_DEMO_RESET
+        value: "true"
+      # Offline, deterministic explanations; no API key required.
+      - key: LLM_PROVIDER
+        value: mock
+      - key: MOCK_LLM_LATENCY_MS
+        value: "900"
+      - key: LOG_LEVEL
+        value: info
