@@ -91,7 +91,7 @@ describe('Supervisor workflow (integration, in-memory SQLite)', () => {
     const kase = c.repos.cases.create(sample('CASE-1004'));
     const d = await c.supervisor.startRun(kase.id, { autonomyMode: 'EXCEPTION_ONLY' });
     expect(d.run.recommendation).toMatchObject({ decision: 'REJECT', hardStop: true });
-    expect(d.run.recommendation?.explanation).toMatch(/REJECT/);
+    expect(d.run.recommendation?.explanation).toMatch(/^\*\*The application should be declined.*sanctions/);
     expect(d.agentResults.RECOMMENDATION?.status).toBe('SUCCEEDED');
   });
 

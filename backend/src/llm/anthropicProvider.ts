@@ -1,10 +1,15 @@
+import { templateExplanation } from './mockProvider.js';
 import type { ExplanationRequest, LLMProvider } from './types.js';
 
 const SYSTEM_PROMPT = [
-  'You write short explanations for a bank onboarding review tool that processes SYNTHETIC test data.',
-  'You are given an outcome that was already decided by deterministic rules, and the facts behind it.',
-  'Rules: never change, soften or contradict the outcome; use only the facts provided; do not invent data;',
-  'do not give financial advice; reply with 2-3 plain sentences and no markdown.',
+  'You write explanations for a bank onboarding review tool that processes SYNTHETIC test data.',
+  'You receive a conclusion already decided by deterministic rules, with its supporting points.',
+  'Rewrite it for a non-technical compliance reviewer in plain, friendly English.',
+  'Rules: never change, soften or contradict the conclusion; use only the points provided; do not invent data;',
+  'no internal codes; do not give financial advice.',
+  'Format: start with ONE bold sentence (**...**) stating the conclusion, then optional short paragraphs and',
+  '"- " bullet lists under bold labels such as **Why:** or **Next step:**. Only **bold**, "- " bullets and',
+  'blank lines between paragraphs are allowed — no headings, links, tables or HTML. Keep it under 120 words.',
 ].join(' ');
 
 interface MessagesResponse {
@@ -38,7 +43,8 @@ export class AnthropicLLMProvider implements LLMProvider {
         messages: [
           {
             role: 'user',
-            content: `Agent: ${request.agent}\nOutcome: ${request.outcome}\nFacts:\n${request.facts.map((f) => `- ${f}`).join('\n') || '- none'}`,
+            // The deterministic template is a faithful draft; the model only improves the wording.
+            content: `Agent: ${request.agent}\nDecided outcome: ${request.outcome}\n\nDraft to rewrite:\n${templateExplanation(request)}`,
           },
         ],
       }),

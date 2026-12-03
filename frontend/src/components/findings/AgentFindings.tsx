@@ -1,5 +1,5 @@
 import type { AgentDescriptor, AgentName, RunDetail } from '../../types';
-import { AGENT_LABEL, DECISION_LABEL, decisionTone, humanize, percent } from '../../lib/format';
+import { AGENT_LABEL, DECISION_LABEL, decisionTone, humanize, percent, ruleLabel } from '../../lib/format';
 import type { RunProgress } from '../../lib/runProgress';
 import { Badge } from '../common/Badge';
 import { EmptyState } from '../common/Feedback';
@@ -41,6 +41,7 @@ export function AgentFindings({ detail, agents, progress, live }: { detail: RunD
         <AgentCard
           result={rec}
           goal={goal('RECOMMENDATION')}
+          showFindings={false}
           headline={
             <>
               <Badge tone={decisionTone(rec.output.decision)}>{DECISION_LABEL[rec.output.decision]}</Badge>
@@ -51,17 +52,20 @@ export function AgentFindings({ detail, agents, progress, live }: { detail: RunD
           <table className="table table--compact">
             <thead>
               <tr>
-                <th>Rule</th>
-                <th>Outcome</th>
-                <th>Basis</th>
+                <th>Rule applied</th>
+                <th>Points to</th>
+                <th>Reason</th>
               </tr>
             </thead>
             <tbody>
               {rec.output.basis.map((b) => (
                 <tr key={`${b.rule}-${b.detail}`}>
-                  <td className="mono small">{b.rule}</td>
                   <td>
-                    <Badge tone={decisionTone(b.outcome)}>{b.outcome}</Badge>
+                    <div className="strong">{ruleLabel(b.rule)}</div>
+                    <div className="mono small muted">{b.rule.split('_')[0]}</div>
+                  </td>
+                  <td>
+                    <Badge tone={decisionTone(b.outcome)}>{DECISION_LABEL[b.outcome]}</Badge>
                   </td>
                   <td>{b.detail}</td>
                 </tr>

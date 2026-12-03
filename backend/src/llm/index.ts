@@ -3,7 +3,7 @@ import { AnthropicLLMProvider } from './anthropicProvider.js';
 import { MockLLMProvider } from './mockProvider.js';
 import type { LLMProvider } from './types.js';
 
-export type { ExplanationRequest, LLMProvider } from './types.js';
+export type { ExplanationRequest, ExplanationSection, LLMProvider } from './types.js';
 export { MockLLMProvider, templateExplanation } from './mockProvider.js';
 
 export function createLLMProvider(

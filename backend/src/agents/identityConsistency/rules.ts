@@ -32,8 +32,10 @@ export function runIdentityChecks(input: IdentityConsistencyInput): IdentityChec
         passed: distance === 0,
         detail:
           distance === 0
-            ? 'Name on ID matches profile'
-            : `Name on ID differs from profile (edit distance ${distance}${distance <= MINOR_NAME_DISTANCE ? ', likely typo' : ''})`,
+            ? 'Name on the ID matches the application'
+            : distance <= MINOR_NAME_DISTANCE
+              ? `Name on the ID is spelt slightly differently from the application (${distance} character${distance === 1 ? '' : 's'}, likely a typo)`
+              : 'Name on the ID does not match the application',
       });
     }
     if (primary.dateOfBirthOnDocument) {
@@ -42,7 +44,7 @@ export function runIdentityChecks(input: IdentityConsistencyInput): IdentityChec
         name: 'DATE_OF_BIRTH_MATCH',
         critical: true,
         passed: ok,
-        detail: ok ? 'Date of birth on ID matches profile' : 'Date of birth on ID does not match profile',
+        detail: ok ? 'Date of birth on the ID matches the application' : 'Date of birth on the ID does not match the application',
       });
     }
     if (primary.documentNumber) {
@@ -51,7 +53,7 @@ export function runIdentityChecks(input: IdentityConsistencyInput): IdentityChec
         name: 'ID_NUMBER_MATCH',
         critical: true,
         passed: ok,
-        detail: ok ? 'Document number matches declared ID number' : 'Document number differs from declared ID number',
+        detail: ok ? 'ID document number matches the one declared' : 'ID document number differs from the one declared',
       });
     }
   }
@@ -79,7 +81,7 @@ export function runIdentityChecks(input: IdentityConsistencyInput): IdentityChec
       name: 'ADDRESS_MATCH',
       critical: false,
       passed: ok,
-      detail: ok ? 'Postcode on proof of address matches declared address' : 'Postcode on proof of address differs from declared address',
+      detail: ok ? 'Postcode on the proof of address matches the application' : 'Postcode on the proof of address differs from the application',
     });
   }
   return checks;

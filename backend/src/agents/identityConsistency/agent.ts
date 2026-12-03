@@ -17,10 +17,23 @@ export class IdentityConsistencyAgent implements Agent<'IDENTITY_CONSISTENCY'> {
     const checks = runIdentityChecks(input);
     const { status, findings, matchScore } = summariseIdentity(checks);
     ctx.progress(`${checks.filter((c) => c.passed).length}/${checks.length} identity checks passed → ${status}`);
+    const passed = checks.filter((c) => c.passed).length;
+    const failed = checks.filter((c) => !c.passed);
+    const headline = {
+      CONSISTENT: 'The applicant’s identity is consistent across the evidence',
+      MINOR_DISCREPANCIES: 'The identity mostly matches, with minor differences to confirm',
+      INCONSISTENT: 'The applicant’s identity could not be confirmed',
+    }[status];
     const explanation = await explainSafely(ctx, {
       agent: this.name,
       outcome: status,
-      facts: [`${checks.filter((c) => c.passed).length} of ${checks.length} checks passed`, ...findings.map((f) => f.message)],
+      headline,
+      summary: passed === checks.length ? `All ${checks.length} identity checks passed` : `${passed} of ${checks.length} identity checks passed`,
+      sections: [
+        { title: 'Critical issues', items: failed.filter((c) => c.critical).map((c) => c.detail) },
+        { title: 'Minor issues', items: failed.filter((c) => !c.critical).map((c) => c.detail) },
+      ],
+      ...(status === 'CONSISTENT' ? {} : { nextStep: 'Verify the identity details with the applicant before deciding' }),
     });
     return { agent: this.name, status, checks, matchScore: round2(matchScore), findings, explanation };
   }
@@ -32,7 +45,8 @@ export class IdentityConsistencyAgent implements Agent<'IDENTITY_CONSISTENCY'> {
       checks: [],
       matchScore: 0,
       findings: [{ code: 'AGENT_UNAVAILABLE', severity: 'CRITICAL', message: `Identity review unavailable: ${reason}` }],
-      explanation: 'Identity consistency could not be verified automatically; treated as unverified pending manual review.',
+      explanation:
+        '**Identity could not be verified automatically.** It is treated as unverified until a person checks the evidence.',
     };
   }
 }

@@ -17,3 +17,11 @@ export function levenshtein(a: string, b: string): number {
 }
 
 export const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** "PROOF_OF_ADDRESS" → "Proof of address". */
+export const humanizeCode = (code: string): string => {
+  const s = code.replace(/_/g, ' ').toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+export const plural = (n: number, word: string, pluralWord = `${word}s`): string => `${n} ${n === 1 ? word : pluralWord}`;

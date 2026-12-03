@@ -16,10 +16,28 @@ export class RiskIndicatorAgent implements Agent<'RISK_INDICATOR'> {
     const { level, score, factors } = scoreRisk(input);
     ctx.progress(`${factors.length} risk factor(s) identified → score ${score}/100 (${level})`);
     const findings = riskFindings(factors);
+    const headline =
+      level === 'PROHIBITED'
+        ? 'Onboarding is prohibited: sanctions screening returned a confirmed match'
+        : `${level.charAt(0)}${level.slice(1).toLowerCase()} financial-crime risk (score ${score}/100)`;
+    const nextStep = {
+      LOW: undefined,
+      MEDIUM: 'Standard ongoing monitoring is advised',
+      HIGH: 'Carry out enhanced due diligence before any decision',
+      PROHIBITED: 'Do not onboard; escalate under the sanctions procedure',
+    }[level];
     const explanation = await explainSafely(ctx, {
       agent: this.name,
-      outcome: `${level} risk (score ${score}/100)`,
-      facts: factors.map((f) => `${f.detail} (+${f.weight})`),
+      outcome: `${level} (score ${score}/100)`,
+      headline,
+      ...(factors.length === 0 ? { summary: 'No risk indicators were found' } : {}),
+      sections: [
+        {
+          title: level === 'PROHIBITED' ? 'Reason' : 'Risk factors',
+          items: factors.map((f) => (level === 'PROHIBITED' ? f.detail : `${f.detail} (+${f.weight} points)`)),
+        },
+      ],
+      ...(nextStep ? { nextStep } : {}),
     });
     return { agent: this.name, riskLevel: level, riskScore: score, factors, findings, explanation };
   }
@@ -31,7 +49,8 @@ export class RiskIndicatorAgent implements Agent<'RISK_INDICATOR'> {
       riskScore: 99,
       factors: [],
       findings: [{ code: 'AGENT_UNAVAILABLE', severity: 'CRITICAL', message: `Risk assessment unavailable: ${reason}` }],
-      explanation: 'Risk could not be assessed automatically; treated as high risk pending manual review.',
+      explanation:
+        '**Risk could not be assessed automatically.** The case is treated as high risk until a person reviews the screening results.',
     };
   }
 }

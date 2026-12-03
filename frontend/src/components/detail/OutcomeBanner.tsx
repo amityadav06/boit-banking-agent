@@ -1,6 +1,7 @@
 import type { AutonomyMode, RunDetail } from '../../types';
 import { AUTONOMY_LABEL, DECISION_LABEL, RUN_STATUS_LABEL, decisionTone, formatDateTime, humanize, percent } from '../../lib/format';
 import { Badge } from '../common/Badge';
+import { RichText } from '../common/RichText';
 
 /** Always-visible summary: autonomy mode, AI recommendation, and the executed outcome (kept visually separate). */
 export function OutcomeBanner({
@@ -36,7 +37,7 @@ export function OutcomeBanner({
               <span className="muted">confidence {percent(rec.confidence)}</span>
               {rec.hardStop && <Badge tone="danger">Hard stop</Badge>}
             </div>
-            <p className="outcome__explanation">{rec.explanation}</p>
+            <RichText text={rec.explanation} className="outcome__explanation" />
           </>
         ) : live ? (
           <div className="outcome__working">

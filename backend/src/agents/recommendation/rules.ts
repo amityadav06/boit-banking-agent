@@ -34,17 +34,17 @@ export function decide(input: RecommendationInput) {
   // R1 — non-negotiable hard stop. Only trusted when the risk agent actually ran.
   const hardStop = risk.output.riskLevel === 'PROHIBITED' && !risk.degraded;
   if (hardStop) {
-    basis.push({ rule: 'R1_PROHIBITED_RISK', outcome: 'REJECT', detail: 'Confirmed sanctions match — onboarding prohibited' });
+    basis.push({ rule: 'R1_PROHIBITED_RISK', outcome: 'REJECT', detail: 'Sanctions screening returned a confirmed match, so onboarding is prohibited' });
   }
 
   // R2 — any degraded (fallback) agent output means we cannot rely on automation.
   for (const [label, up] of [
-    ['Document completeness', docs],
-    ['Identity consistency', id],
-    ['Risk indicator', risk],
+    ['document', docs],
+    ['identity', id],
+    ['risk', risk],
   ] as const) {
     if (up.degraded) {
-      const detail = `${label} agent failed; its result is a conservative fallback`;
+      const detail = `The ${label} check could not be completed automatically, so its result can’t be relied on`;
       refer('R2_AGENT_DEGRADED', detail);
       degradedExceptions.push(detail);
     }
@@ -52,25 +52,35 @@ export function decide(input: RecommendationInput) {
 
   // R3 — documentation.
   if (!docs.degraded && docs.output.status === 'INCOMPLETE') {
-    refer('R3_DOCUMENTS_INCOMPLETE', `Missing: ${docs.output.missingRequirements.join(', ')}`);
+    const missing = docs.output.missingRequirements.map((m) => m.toLowerCase());
+    refer('R3_DOCUMENTS_INCOMPLETE', `Required documents are missing: ${missing.join(' and ')}`);
   }
 
   // R4 — identity.
   if (!id.degraded && id.output.status === 'INCONSISTENT') {
-    refer('R4_IDENTITY_INCONSISTENT', 'Critical identity checks failed');
+    const CRITICAL_LABEL: Record<string, string> = {
+      PRIMARY_ID_PRESENT: 'primary ID missing',
+      NAME_MATCH: 'name',
+      DATE_OF_BIRTH_MATCH: 'date of birth',
+      ID_NUMBER_MATCH: 'ID number',
+      ID_NOT_EXPIRED: 'ID expired',
+      MINIMUM_AGE: 'under minimum age',
+    };
+    const points = id.output.checks.filter((c) => c.critical && !c.passed).map((c) => CRITICAL_LABEL[c.name] ?? c.name.toLowerCase());
+    refer('R4_IDENTITY_INCONSISTENT', `The identity evidence does not match the application on critical points${points.length ? ` (${points.join(', ')})` : ''}`);
   } else if (!id.degraded && id.output.status === 'MINOR_DISCREPANCIES') {
-    refer('R4_IDENTITY_MINOR_DISCREPANCIES', 'Minor identity discrepancies need confirmation');
+    refer('R4_IDENTITY_MINOR_DISCREPANCIES', 'There are minor differences in the identity details that need confirming');
   }
 
   // R5 — risk.
   if (!risk.degraded && risk.output.riskLevel === 'HIGH') {
-    refer('R5_HIGH_RISK', `High risk (score ${risk.output.riskScore}) requires enhanced due diligence`);
+    refer('R5_HIGH_RISK', `The financial-crime risk is high (score ${risk.output.riskScore}/100) and needs enhanced due diligence`);
   }
   if (!risk.degraded && risk.output.riskLevel === 'MEDIUM') {
     basis.push({
       rule: 'R6_MEDIUM_RISK',
       outcome: 'APPROVE',
-      detail: `Medium risk (score ${risk.output.riskScore}) — acceptable with standard monitoring, reduced confidence`,
+      detail: `The financial-crime risk is medium (score ${risk.output.riskScore}/100): acceptable with monitoring, but confidence is lower`,
     });
   }
 
@@ -84,7 +94,7 @@ export function decide(input: RecommendationInput) {
     confidence = CONFIDENCE.REFER;
   } else {
     decision = 'APPROVE';
-    basis.push({ rule: 'R7_ALL_CHECKS_PASSED', outcome: 'APPROVE', detail: 'Documents complete, identity consistent, risk acceptable' });
+    basis.push({ rule: 'R7_ALL_CHECKS_PASSED', outcome: 'APPROVE', detail: 'Documents are complete, the identity is consistent and the risk is acceptable' });
     confidence = CONFIDENCE.APPROVE_BASE - risk.output.riskScore * CONFIDENCE.APPROVE_RISK_PENALTY_PER_POINT;
   }
 

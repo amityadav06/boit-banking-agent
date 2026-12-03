@@ -16,13 +16,6 @@ function delay(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-const AGENT_LABEL: Record<ExplanationRequest['agent'], string> = {
-  DOCUMENT_COMPLETENESS: 'Document review',
-  IDENTITY_CONSISTENCY: 'Identity review',
-  RISK_INDICATOR: 'Risk assessment',
-  RECOMMENDATION: 'Overall recommendation',
-};
-
 /**
  * Deterministic, offline provider. Default for development, tests and demos.
  * `latencyMs` simulates real model latency (±30% jitter) so the multi-agent workflow is
@@ -40,11 +33,21 @@ export class MockLLMProvider implements LLMProvider {
   }
 }
 
-/** Also used as the safety-net explanation when a real LLM call fails. */
-export function templateExplanation({ agent, outcome, facts }: ExplanationRequest): string {
-  const label = AGENT_LABEL[agent];
-  if (facts.length === 0) return `${label} outcome: ${outcome}. No issues were identified.`;
-  const list = facts.slice(0, 6).join('; ');
-  const more = facts.length > 6 ? ` (+${facts.length - 6} more)` : '';
-  return `${label} outcome: ${outcome}. Basis: ${list}${more}.`;
+const MAX_ITEMS = 6;
+const sentence = (s: string): string => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+
+/**
+ * Deterministic rendering of an explanation in the shared text format
+ * (paragraphs, **bold**, "- " bullets). Also the safety net when a real LLM call fails.
+ */
+export function templateExplanation({ headline, summary, sections = [], nextStep }: ExplanationRequest): string {
+  const blocks: string[] = [`**${sentence(headline)}**${summary ? ` ${sentence(summary)}` : ''}`];
+  for (const section of sections) {
+    if (section.items.length === 0) continue;
+    const shown = section.items.slice(0, MAX_ITEMS).map((i) => `- ${sentence(i)}`);
+    if (section.items.length > MAX_ITEMS) shown.push(`- …and ${section.items.length - MAX_ITEMS} more.`);
+    blocks.push(`**${section.title}:**\n${shown.join('\n')}`);
+  }
+  if (nextStep) blocks.push(`**Next step:** ${sentence(nextStep)}`);
+  return blocks.join('\n\n');
 }

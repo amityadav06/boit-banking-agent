@@ -3,6 +3,7 @@ import type { AgentExecutionResult, Finding } from '../../types';
 import { agentStatusView } from '../../lib/agentStatus';
 import { AGENT_LABEL } from '../../lib/format';
 import { Badge } from '../common/Badge';
+import { RichText } from '../common/RichText';
 
 const SEVERITY_TONE: Record<Finding['severity'], 'neutral' | 'accent' | 'warning' | 'danger'> = {
   INFO: 'neutral',
@@ -17,9 +18,11 @@ interface Props {
   goal: string | undefined;
   headline: ReactNode;
   children?: ReactNode;
+  /** Hide the findings list when the card already presents the same points (e.g. a rule table). */
+  showFindings?: boolean;
 }
 
-export function AgentCard({ result, goal, headline, children }: Props) {
+export function AgentCard({ result, goal, headline, children, showFindings = true }: Props) {
   const status = agentStatusView(result);
   const { findings, explanation } = result.output;
   return (
@@ -32,9 +35,9 @@ export function AgentCard({ result, goal, headline, children }: Props) {
         <Badge tone={status.tone}>{status.label}</Badge>
       </header>
       <div className="agent-card__headline">{headline}</div>
-      <p className="agent-card__explanation">{explanation}</p>
+      <RichText text={explanation} className="agent-card__explanation" />
       {children}
-      {findings.length > 0 && (
+      {showFindings && findings.length > 0 && (
         <ul className="findings">
           {findings.map((f, i) => (
             <li key={`${f.code}-${i}`}>

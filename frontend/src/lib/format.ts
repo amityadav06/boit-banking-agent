@@ -52,3 +52,18 @@ export const formatTime = (iso: string): string =>
 export const percent = (n: number): string => `${Math.round(n * 100)}%`;
 
 export const humanize = (s: string): string => s.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+
+/** Human names for the recommendation decision rules (codes stay visible for audit). */
+export const RULE_LABEL: Record<string, string> = {
+  R0_RECOMMENDATION_UNAVAILABLE: 'Recommendation unavailable',
+  R1_PROHIBITED_RISK: 'Sanctions hard stop',
+  R2_AGENT_DEGRADED: 'A check could not be completed',
+  R3_DOCUMENTS_INCOMPLETE: 'Documents incomplete',
+  R4_IDENTITY_INCONSISTENT: 'Identity does not match',
+  R4_IDENTITY_MINOR_DISCREPANCIES: 'Minor identity differences',
+  R5_HIGH_RISK: 'High risk',
+  R6_MEDIUM_RISK: 'Medium risk',
+  R7_ALL_CHECKS_PASSED: 'All checks passed',
+};
+
+export const ruleLabel = (code: string): string => RULE_LABEL[code] ?? humanize(code);

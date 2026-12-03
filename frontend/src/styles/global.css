@@ -650,3 +650,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Rich explanation text (bold, bullets, paragraphs) */
+.rich { color: var(--neutral); line-height: 1.55; }
+.rich__block + .rich__block { margin-top: 10px; }
+.rich p { margin: 0; }
+.rich strong { color: var(--text); font-weight: 600; }
+.rich ul { margin: 4px 0 0; padding-left: 20px; }
+.rich li { margin: 2px 0; }
+.rich li::marker { color: var(--text-muted); }
+.rich__block:first-child p { color: var(--text); }
+.outcome__explanation.rich { font-size: 14px; }
+.agent-card__explanation.rich { font-size: 13px; padding: 10px 12px; background: var(--surface-muted); border-radius: var(--radius); }

@@ -112,7 +112,7 @@ human reviews are all stored and shown in the UI.
 - **Live UI:** agent workflow board, streaming execution trace, findings that fill in progressively, audit log
 - Retries, timeouts, contract validation, fallbacks, failure simulation, restart recovery
 - Two autonomy modes, a versioned policy, human review with justification rules, idempotent actions
-- 42 automated tests (39 backend, 3 frontend), strict TypeScript with no `any`
+- 46 automated tests (41 backend, 5 frontend), strict TypeScript with no `any`
 
 ## Known limitations
 - No authentication. The reviewer name is free text.
