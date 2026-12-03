@@ -32,10 +32,11 @@ backend/src
 
 frontend/src
 ├── api/               # typed API client (types imported type-only from backend contracts)
-├── hooks/             # useAsync, useCaseReview, useRunStream (EventSource)
-├── lib/               # runProgress (trace → live node state), formatters, case-draft helpers
+├── Root.tsx           # page switch: landing page at /, reviewer (App.tsx) at /app
+├── hooks/             # useAsync, useCaseReview, useRunStream (EventSource), useInView, usePopover
+├── lib/               # runProgress (trace → live node state), formatters, router, dates, case-draft helpers
 │                      # (dot paths, synthetic case generator, JSON import normalisation)
-└── components/        # cases/ (list, new-case dialog, guided form sections) detail/ findings/
+└── components/        # landing/ (marketing page) cases/ (list, new-case dialog, form sections) detail/ findings/
                        # trace/ review/ common/ (incl. form fields) layout/
 ```
 

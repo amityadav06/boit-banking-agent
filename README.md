@@ -31,7 +31,8 @@ cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173 (the API runs on :4000). Six synthetic cases are seeded on first start.
+Open http://localhost:5173 for the landing page, which explains the agents. **Launch the case reviewer**
+takes you to the reviewer at http://localhost:5173/app. The API runs on :4000. Six synthetic cases are seeded on first start.
 To restore them later, use **Reset demo data** in the UI or run `npm run db:seed`.
 
 | Command | Purpose |
@@ -110,17 +111,18 @@ human reviews are all stored and shown in the UI.
 - Cases cover profile, identity, address, employment, company and beneficial owners, documents and risk indicators. Pick any case from the list to review it
 - Four specialised agents, a supervisor, typed hand-offs, a state machine, parallel execution
 - Recommendation with confidence, hard stop, rule basis and narrative explanation
+- **Landing page** at `/` explaining the agents, orchestration, live trace, autonomy policy and safeguards, with animated SVG diagrams, sticky stacking agent cards and a real screenshot (no image or animation libraries; honours reduced motion)
 - **Live UI:** agent workflow board, streaming execution trace, findings that fill in progressively, audit log
 - Retries, timeouts, contract validation, fallbacks, failure simulation, restart recovery
 - Two autonomy modes, a versioned policy, human review with justification rules, idempotent actions
-- 64 automated tests (42 backend, 22 frontend), strict TypeScript with no `any`
+- 66 automated tests (42 backend, 24 frontend), strict TypeScript with no `any`
 
 ## Known limitations
 - No authentication. The reviewer name is free text.
 - Runs execute in-process. They are failed (not resumed) after a restart, and the event bus is single-instance.
 - SQLite with a single API instance.
 - Rules, thresholds and the document checklist are illustrative, not regulatory guidance.
-- Frontend tests cover the progress logic, the rich-text renderer, the case-draft helpers and the calendar maths; there are no component or end-to-end tests.
+- Frontend tests cover the progress logic, the rich-text renderer, the case-draft helpers, the calendar maths and routing; there are no component or end-to-end tests.
 
 ## Security considerations
 - Synthetic-only enforcement in the schema and UI. Agents receive only the fields their hand-off selects.

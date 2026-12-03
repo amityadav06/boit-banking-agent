@@ -15,6 +15,10 @@ export function App() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resetKey, setResetKey] = useState(0);
 
+  useEffect(() => {
+    document.title = 'Onboarding Case Reviewer';
+  }, []);
+
   // Select the first case once loaded, or if the selection disappeared (e.g. after reset).
   useEffect(() => {
     const list = cases.data;

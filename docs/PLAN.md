@@ -109,3 +109,11 @@ onboarding application.
 18. [x] Themed `Select` and `DatePicker` (no UI library) replace every native dropdown and date
     input; keyboard and screen-reader support follows the WAI-ARIA combobox and grid patterns
 19. [x] Comment pass: every source file has a header or documented exports explaining intent
+
+## 6. Iteration 4 — landing page
+
+20. [x] History-API routing without a router dependency: landing at `/`, reviewer at `/app`
+21. [x] Landing page about the agent system: animated SVG hero of the real topology, sticky
+    stacking agent cards with animated read-outs, workflow pipeline, live trace replay,
+    rules-vs-LLM explanation, interactive autonomy modes, safeguards grid, product screenshot
+22. [x] Content mirrors the real rules and sample case CASE-1006; reduced-motion and mobile layouts
