@@ -29,7 +29,7 @@ export const SeveritySchema = z.enum(['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL
 export type Severity = z.infer<typeof SeveritySchema>;
 
 export const FindingSchema = z.object({
-  code: z.string().regex(/^[A-Z_]+$/),
+  code: z.string().regex(/^[A-Z0-9_]+$/),
   severity: SeveritySchema,
   message: z.string().min(1),
   field: z.string().optional(),
