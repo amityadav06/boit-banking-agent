@@ -83,3 +83,14 @@ Termination conditions:
 5. [x] Autonomy policy, action executor, REST routes, automated tests
 6. [x] React frontend (case list, detail, timeline, findings, review panel, upload)
 7. [x] End-to-end verification, README, commit history
+
+## 4. Iteration 2 — live agentic experience (after first review)
+
+Feedback: the UI showed the final result in one step, like a normal backend response, which
+hid the agents' collaboration.
+
+8. [x] Background run execution (`202 Accepted`) with Server-Sent Events trace stream (replay + resume)
+9. [x] Agent progress narration (`AGENT_PROGRESS`) and realistic mock LLM latency
+10. [x] Live agent workflow board, progressive findings, streaming timeline
+11. [x] Restart recovery for interrupted runs; tests for streaming and recovery
+12. [x] README condensed; deep dives moved to `docs/ARCHITECTURE.md` and `docs/API.md`
